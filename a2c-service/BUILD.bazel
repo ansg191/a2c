@@ -1,0 +1,30 @@
+load("@crates//a2c-service:data.bzl", "aliases", "all_crate_deps")
+load("@rules_rs//rs:rust_library.bzl", "rust_library")
+load("@rules_rs//rs:rust_test.bzl", "rust_test")
+
+rust_library(
+    name = "a2c-service",
+    srcs = glob(["src/**/*.rs"]),
+    aliases = aliases(),
+    crate_name = "a2c_service",
+    visibility = ["//visibility:public"],
+    deps = all_crate_deps(normal = True),
+)
+
+rust_test(
+    name = "unit_test",
+    size = "small",
+    crate = ":a2c-service",
+)
+
+rust_test(
+    name = "flows_test",
+    size = "small",
+    srcs = glob(["tests/**/*.rs"]),
+    aliases = aliases(),
+    crate_root = "tests/flows.rs",
+    deps = [":a2c-service"] + all_crate_deps(
+        normal = True,
+        normal_dev = True,
+    ),
+)

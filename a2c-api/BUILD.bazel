@@ -1,0 +1,11 @@
+load("@crates//a2c-api:data.bzl", "aliases", "all_crate_deps")
+load("@rules_rs//rs:rust_library.bzl", "rust_library")
+
+rust_library(
+    name = "a2c-api",
+    srcs = glob(["src/**/*.rs"]),
+    aliases = aliases(),
+    crate_name = "a2c_api",
+    visibility = ["//visibility:public"],
+    deps = all_crate_deps(normal = True),
+)
