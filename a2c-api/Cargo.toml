@@ -1,0 +1,8 @@
+[package]
+name = "a2c-api"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+a2c-proto = { path = "../a2c-proto" }
+thiserror = "2.0.21"

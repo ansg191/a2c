@@ -1,0 +1,23 @@
+[package]
+name = "a2c-challenge"
+version = "0.1.0"
+edition = "2024"
+
+[features]
+default = ["dns-01", "http-01"]
+dns-01 = ["__validator", "dep:hickory-resolver", "tokio/time"]
+http-01 = ["__validator", "dep:reqwest", "tokio/net"]
+
+# Private: what every validator needs. Enabled by the features above.
+__validator = ["dep:a2c-api", "dep:a2c-proto", "dep:thiserror", "dep:tokio"]
+
+[dependencies]
+a2c-api = { path = "../a2c-api", optional = true }
+a2c-proto = { path = "../a2c-proto", optional = true }
+hickory-resolver = { version = "0.26.4", default-features = false, features = ["system-config", "tokio"], optional = true }
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls"], optional = true }
+thiserror = { version = "2.0.21", optional = true }
+tokio = { version = "1.54.1", optional = true }
+
+[dev-dependencies]
+tokio = { version = "1.54.1", features = ["io-util", "macros", "net", "rt", "time"] }

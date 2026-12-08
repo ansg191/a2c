@@ -1,13 +1,15 @@
 use serde::{Deserialize, Serialize};
 
-/// The directory object: the entry point of an ACME server (RFC 8555 Section 7.1.1).
+/// The directory object: the entry point of an ACME server (RFC 8555 Section
+/// 7.1.1).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Directory {
     pub new_nonce: String,
     pub new_account: String,
     pub new_order: String,
-    /// Absent when the server does not support pre-authorization (Section 7.4.1).
+    /// Absent when the server does not support pre-authorization (Section
+    /// 7.4.1).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub new_authz: Option<String>,
     pub revoke_cert: String,

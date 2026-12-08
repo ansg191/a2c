@@ -112,8 +112,8 @@ pub enum JwsKey<'a> {
     Kid(&'a str),
 }
 
-/// A JWS in flattened JSON serialization (RFC 7515 Section 7.2.2), the body of every
-/// ACME POST.
+/// A JWS in flattened JSON serialization (RFC 7515 Section 7.2.2), the body of
+/// every ACME POST.
 ///
 /// `protected` and `payload` stay base64url-encoded because the signature is
 /// computed over exactly those characters.
