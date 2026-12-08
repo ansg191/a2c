@@ -1,6 +1,6 @@
 use std::future::Future;
 
-use a2c_proto::{CertId, Timestamp};
+use a2c_proto::{AuthorizationStatus, CertId, ChallengeStatus, Timestamp};
 
 use crate::{
     Account, AccountId, Authorization, AuthorizationId, BoxError, Certificate, CertificateId,
@@ -18,6 +18,10 @@ use crate::{
 /// backend failures. Every `update_*` method replaces the whole object stored
 /// under the given object's ID and fails with [`StoreError::NotFound`] if
 /// there is none.
+///
+/// Challenges and authorizations are updated by compare-and-set: the write
+/// only happens if the stored object still has the status the core last saw,
+/// so that of two concurrent changes from the same status only one applies.
 pub trait Store: Send + Sync {
     // --- Nonces ---
 
@@ -120,13 +124,21 @@ pub trait Store: Send + Sync {
         id: &AuthorizationId,
     ) -> impl Future<Output = Result<Option<Authorization>, StoreError>> + Send;
 
+    /// Replaces the stored authorization if its status is still `expected`,
+    /// as one atomic step, and returns whether it did. Returns `Ok(false)`,
+    /// changing nothing, if the status is another.
     fn update_authorization(
         &self,
         authorization: &Authorization,
-    ) -> impl Future<Output = Result<(), StoreError>> + Send;
+        expected: AuthorizationStatus,
+    ) -> impl Future<Output = Result<bool, StoreError>> + Send;
 
     /// The authorizations of an order, in the order of
     /// [`Order::authorization_ids`].
+    ///
+    /// These are the authorizations whose
+    /// [`order_id`](Authorization::order_id) is the order's: an authorization
+    /// belongs to exactly one order, so they are the ones the order lists.
     fn authorizations_by_order(
         &self,
         order_id: &OrderId,
@@ -146,10 +158,14 @@ pub trait Store: Send + Sync {
         id: &ChallengeId,
     ) -> impl Future<Output = Result<Option<Challenge>, StoreError>> + Send;
 
+    /// Replaces the stored challenge if its status is still `expected`, as
+    /// one atomic step, and returns whether it did. Returns `Ok(false)`,
+    /// changing nothing, if the status is another.
     fn update_challenge(
         &self,
         challenge: &Challenge,
-    ) -> impl Future<Output = Result<(), StoreError>> + Send;
+        expected: ChallengeStatus,
+    ) -> impl Future<Output = Result<bool, StoreError>> + Send;
 
     /// The challenges of an authorization, in the order they were inserted.
     fn challenges_by_authorization(

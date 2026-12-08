@@ -38,8 +38,8 @@
 //!
 //! Two things happen outside the request/response cycle and must be driven
 //! by the embedder:
-//! - after answering a POST to a challenge, call
-//!   [`Service::validate_challenge`], typically on a spawned task;
+//! - after answering a POST to a challenge whose [`ChallengeReply`] says so,
+//!   call [`Service::validate_challenge`], typically on a spawned task;
 //! - call [`Service::housekeeping`] periodically.
 //!
 //! # Not implemented
@@ -70,6 +70,7 @@ use a2c_api::{CaHandler, ChallengeValidator, Store};
 use a2c_proto::{Directory, DirectoryMeta, Timestamp};
 
 pub use self::{
+    challenge::ChallengeReply,
     config::Config,
     error::Error,
     housekeeping::HousekeepingReport,

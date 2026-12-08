@@ -7,6 +7,7 @@ bazel_dep(name = "platforms", version = "1.1.0")
 bazel_dep(name = "llvm", version = "0.8.27")
 bazel_dep(name = "rules_rs", version = "0.2.6")
 bazel_dep(name = "aws-lc", version = "5.1.0.bcr.3")
+bazel_dep(name = "sqlite3", version = "3.54.1")
 
 toolchains = use_extension("@rules_rs//rs/toolchains:module_extension.bzl", "toolchains")
 toolchains.toolchain(
@@ -58,6 +59,27 @@ crate.annotation(
     deps = ["@crates//aws_lc_sys_build_info"],
 )
 
-inject_repo(crate, "aws-lc")
+# libsqlite3-sys links the sqlite3 module instead of compiling its bundled
+# copy from its build script. Keep the module at the version the crate
+# bundles (SQLITE_VERSION in its sqlite3/sqlite3.h): the patch makes the crate
+# use the bindings it ships for that version.
+#
+# The module compiles SQLite without the options the crate's build script
+# passes (SQLITE_ENABLE_COLUMN_METADATA, FTS5, RTREE, API_ARMOR, USE_URI,
+# DEFAULT_FOREIGN_KEYS=1, ...), yet the shipped bindings declare everything
+# those options enable. Code that calls a function they compile out, such as
+# rusqlite's column_metadata feature, builds under Cargo but fails to link
+# under Bazel: first build SQLite with that option, for instance from a
+# cc_library over the module's sources, and link that. Foreign keys are
+# unaffected, since toasty turns them on with a pragma.
+crate.annotation(
+    crate = "libsqlite3-sys",
+    gen_build_script = "off",
+    link_deps = ["@sqlite3"],
+    patch_args = ["-p1"],
+    patches = ["//third_party/libsqlite3-sys:bundled_bindings.patch"],
+)
+
+inject_repo(crate, "aws-lc", "sqlite3")
 
 use_repo(crate, "crates")

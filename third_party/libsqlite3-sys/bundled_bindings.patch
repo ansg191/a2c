@@ -1,0 +1,15 @@
+The build script copies the bindings of the bundled SQLite into OUT_DIR.
+Bazel links the sqlite3 module of the same version instead of running the
+build script, so include those bindings from where the crate ships them.
+
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -22,7 +22,7 @@
+ 
+ #[allow(dead_code, clippy::all)]
+ mod bindings {
+-    include!(concat!(env!("OUT_DIR"), "/bindgen.rs"));
++    include!("../sqlite3/bindgen_bundled_version.rs");
+ }
+ pub use bindings::*;
+ 

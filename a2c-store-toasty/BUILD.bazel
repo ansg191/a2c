@@ -1,0 +1,39 @@
+load("@crates//a2c-store-toasty:data.bzl", "aliases", "all_crate_deps")
+load("@rules_rs//rs:rust_library.bzl", "rust_library")
+load("@rules_rs//rs:rust_test.bzl", "rust_test")
+
+FEATURES = [
+    "sqlite",
+]
+
+rust_library(
+    name = "a2c-store-toasty",
+    srcs = glob(["src/**/*.rs"]),
+    aliases = aliases(),
+    crate_features = FEATURES,
+    crate_name = "a2c_store_toasty",
+    visibility = ["//visibility:public"],
+    deps = all_crate_deps(normal = True),
+)
+
+rust_test(
+    name = "unit_test",
+    size = "small",
+    aliases = aliases(),
+    crate = ":a2c-store-toasty",
+    crate_features = FEATURES,
+    deps = all_crate_deps(normal_dev = True),
+)
+
+rust_test(
+    name = "store_test",
+    size = "small",
+    srcs = ["tests/store.rs"],
+    aliases = aliases(),
+    crate_features = FEATURES,
+    crate_root = "tests/store.rs",
+    deps = [":a2c-store-toasty"] + all_crate_deps(
+        normal = True,
+        normal_dev = True,
+    ),
+)

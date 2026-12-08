@@ -369,6 +369,7 @@ impl<S: Store, C: CaHandler, V: ChallengeValidator> Service<S, C, V> {
             csr: request.csr.0,
             not_before: order.not_before,
             not_after: order.not_after,
+            now: self.now(),
         };
         match self.ca.issue(&request).await {
             Ok(issuance) => self.record_issuance(&mut order, issuance).await?,
