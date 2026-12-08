@@ -49,6 +49,10 @@ pub struct Order {
 
 /// The account's permission to obtain certificates for one identifier of one
 /// order.
+///
+/// An authorization belongs to exactly one order, the one in `order_id`, and
+/// is never reused for another: each new order gets fresh authorizations,
+/// even for identifiers the account validated recently.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Authorization {
     pub id: AuthorizationId,

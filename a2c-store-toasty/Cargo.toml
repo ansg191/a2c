@@ -1,0 +1,22 @@
+[package]
+name = "a2c-store-toasty"
+version = "0.1.0"
+edition = "2024"
+
+[features]
+default = ["sqlite"]
+mariadb = ["toasty/mariadb"]
+mysql = ["toasty/mysql"]
+postgresql = ["toasty/postgresql"]
+sqlite = ["toasty/sqlite"]
+turso = ["toasty/turso"]
+
+[dependencies]
+a2c-api = { path = "../a2c-api" }
+a2c-proto = { path = "../a2c-proto" }
+backon = { version = "1.7.0", default-features = false, features = ["std", "tokio-sleep"] }
+thiserror = "2.0.21"
+toasty = { version = "0.12.0", features = ["serde"] }
+
+[dev-dependencies]
+tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread"] }

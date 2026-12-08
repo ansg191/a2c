@@ -127,6 +127,10 @@ pub trait Store: Send + Sync {
 
     /// The authorizations of an order, in the order of
     /// [`Order::authorization_ids`].
+    ///
+    /// These are the authorizations whose
+    /// [`order_id`](Authorization::order_id) is the order's: an authorization
+    /// belongs to exactly one order, so they are the ones the order lists.
     fn authorizations_by_order(
         &self,
         order_id: &OrderId,
