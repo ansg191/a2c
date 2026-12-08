@@ -4,7 +4,7 @@ use a2c_api::{
     Account, AccountId, Authorization, AuthorizationId, Certificate, CertificateId, Challenge,
     ChallengeId, Order, OrderId, Store, StoreError,
 };
-use a2c_proto::{CertId, Timestamp};
+use a2c_proto::{self as proto, CertId, Timestamp};
 use backon::ExponentialBuilder;
 
 use crate::{
@@ -41,14 +41,38 @@ where
 
 /// Whether the database rolled the operation back for colliding with a
 /// concurrent one, in which case it is to be tried again: a serialization
-/// failure on PostgreSQL, a deadlock on MySQL, a locked database on Turso.
+/// failure on PostgreSQL, a deadlock on MySQL, a locked database on SQLite or
+/// Turso.
 pub(crate) fn is_collision(error: &StoreError) -> bool {
     match error {
         StoreError::Backend(error) => error
             .downcast_ref::<toasty::Error>()
-            .is_some_and(toasty::Error::is_serialization_failure),
+            .is_some_and(|error| error.is_serialization_failure() || is_sqlite_busy(error)),
         _ => false,
     }
+}
+
+/// Whether SQLite refused the operation because another connection held the
+/// lock it needed.
+///
+/// SQLite waits out a busy lock up to its busy timeout, except when a
+/// transaction that has read tries to start writing: waiting could deadlock,
+/// so it fails right away, as a conditional write's read-then-write does
+/// when a concurrent one got the write lock first. Toasty's SQLite driver
+/// reports this as a plain driver error, unlike Turso's, which reports a
+/// serialization failure.
+#[cfg(feature = "sqlite")]
+fn is_sqlite_busy(error: &toasty::Error) -> bool {
+    std::iter::successors(Some(error as &(dyn std::error::Error + 'static)), |error| {
+        error.source()
+    })
+    .filter_map(|error| error.downcast_ref::<rusqlite::Error>())
+    .any(|error| error.sqlite_error_code() == Some(rusqlite::ErrorCode::DatabaseBusy))
+}
+
+#[cfg(not(feature = "sqlite"))]
+fn is_sqlite_busy(_: &toasty::Error) -> bool {
+    false
 }
 
 /// The waits between the tries of an operation that keeps
@@ -312,19 +336,19 @@ impl Store for ToastyStore {
         })
     }
 
-    async fn update_authorization(&self, authorization: &Authorization) -> Result<(), StoreError> {
+    async fn update_authorization(
+        &self,
+        authorization: &Authorization,
+        expected: proto::AuthorizationStatus,
+    ) -> Result<bool, StoreError> {
         retrying!({
             let mut db = self.db.clone();
-            let row = AuthorizationRow::from(authorization);
-            if !exists!(
+            compare_and_set!(
                 AuthorizationRow::filter_by_id(authorization.id.as_str()),
+                AuthorizationRow::from(authorization),
+                expected,
                 &mut db
-            )? {
-                return Err(StoreError::NotFound);
-            }
-            row.replace(&mut db)
-                .await
-                .map_err(|e| StoreError::Backend(e.into()))
+            )
         })
     }
 
@@ -396,17 +420,21 @@ impl Store for ToastyStore {
         })
     }
 
-    async fn update_challenge(&self, challenge: &Challenge) -> Result<(), StoreError> {
+    async fn update_challenge(
+        &self,
+        challenge: &Challenge,
+        expected: proto::ChallengeStatus,
+    ) -> Result<bool, StoreError> {
         retrying!({
             let mut db = self.db.clone();
-            // The position is not updated, so its value here does not matter.
-            let row = ChallengeRow::new(challenge, 0);
-            if !exists!(ChallengeRow::filter_by_id(challenge.id.as_str()), &mut db)? {
-                return Err(StoreError::NotFound);
-            }
-            row.replace(&mut db)
-                .await
-                .map_err(|e| StoreError::Backend(e.into()))
+            compare_and_set!(
+                ChallengeRow::filter_by_id(challenge.id.as_str()),
+                // The position is not updated, so its value here does not
+                // matter.
+                ChallengeRow::new(challenge, 0),
+                expected,
+                &mut db
+            )
         })
     }
 

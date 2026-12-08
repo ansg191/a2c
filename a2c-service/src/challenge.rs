@@ -25,27 +25,25 @@ impl<S: Store, C: CaHandler, V: ChallengeValidator> Service<S, C, V> {
     /// challenge is ready to be validated by POSTing `{}` (RFC 8555
     /// Section 7.5.1).
     ///
-    /// Responding to a pending challenge only moves it to processing. After
-    /// answering the client, the caller must run
-    /// [`validate_challenge`](Self::validate_challenge) with the same ID;
-    /// calling it when there is nothing to validate is harmless.
+    /// Responding to a pending challenge only moves it to processing. Of
+    /// any number of requests, exactly one does so, and its
+    /// [`ChallengeReply::validate`] is set: after answering the client, that
+    /// caller must run [`validate_challenge`](Self::validate_challenge) with
+    /// the same ID.
     pub async fn challenge(
         &self,
         id: &ChallengeId,
         jws: &FlattenedJws,
-    ) -> Result<Response<proto::Challenge>, Error> {
+    ) -> Result<ChallengeReply, Error> {
         let account = self.authenticate(jws, &self.urls.challenge(id)).await?;
-        let mut challenge = self
-            .store
-            .challenge(id)
-            .await?
-            .ok_or_else(|| Error::not_found("challenge"))?;
+        let mut challenge = self.load_challenge(id).await?;
         let authorization = self
             .load_authorization(&challenge.authorization_id, &account)
             .await?;
 
         // A response to a challenge that is past pending changes nothing:
         // the client gets the current state, as it would with a fetch.
+        let mut validate = false;
         if !jws.is_post_as_get() && challenge.status == ChallengeStatus::Pending {
             let ChallengeResponse {} = payload(jws)?;
             if authorization.status != AuthorizationStatus::Pending {
@@ -58,22 +56,38 @@ impl<S: Store, C: CaHandler, V: ChallengeValidator> Service<S, C, V> {
                 ));
             }
             challenge.status = ChallengeStatus::Processing;
-            self.store.update_challenge(&challenge).await?;
+            validate = self
+                .store
+                .update_challenge(&challenge, ChallengeStatus::Pending)
+                .await?;
+            if !validate {
+                // A concurrent request got there first.
+                challenge = self.load_challenge(id).await?;
+            }
         }
 
         let processing = challenge.status == ChallengeStatus::Processing;
-        Ok(self
+        let response = self
             .respond(200, self.wire_challenge(&challenge))
             .link(self.urls.authorization(&authorization.id), "up")
-            .retry_after(processing.then_some(self.config.retry_after)))
+            .retry_after(processing.then_some(self.config.retry_after));
+        Ok(ChallengeReply { response, validate })
+    }
+
+    async fn load_challenge(&self, id: &ChallengeId) -> Result<Challenge, Error> {
+        self.store
+            .challenge(id)
+            .await?
+            .ok_or_else(|| Error::not_found("challenge"))
     }
 
     /// Validates a challenge the client has responded to, and lets the
     /// result ripple to its authorization and order.
     ///
-    /// Does nothing unless the challenge is processing, so it is safe to
-    /// call after every request to [`challenge`](Self::challenge). It runs
-    /// for as long as the [`ChallengeValidator`] takes.
+    /// Call it once [`challenge`](Self::challenge) says so. It runs for as
+    /// long as the [`ChallengeValidator`] takes. It does nothing unless the
+    /// challenge is processing, and the result is only recorded if nothing
+    /// else has settled the challenge or its authorization in the meantime.
     pub async fn validate_challenge(&self, id: &ChallengeId) -> Result<(), Error> {
         let Some(mut challenge) = self.store.challenge(id).await? else {
             return Ok(());
@@ -119,10 +133,19 @@ impl<S: Store, C: CaHandler, V: ChallengeValidator> Service<S, C, V> {
                 AuthorizationStatus::Invalid
             }
         };
-        self.store.update_challenge(&challenge).await?;
+        if !self
+            .store
+            .update_challenge(&challenge, ChallengeStatus::Processing)
+            .await?
+        {
+            // Another validation of the challenge recorded its result first.
+            return Ok(());
+        }
 
-        // The authorization may have expired or been deactivated while the
-        // validator was at work; then the result comes too late.
+        // The authorization may have been settled by another of its
+        // challenges, or expired or been deactivated, while the validator
+        // was at work; then the result comes too late, and the update below
+        // does not apply.
         if authorization.status == AuthorizationStatus::Pending {
             let status = if authorization.expires <= now {
                 AuthorizationStatus::Expired
@@ -134,4 +157,15 @@ impl<S: Store, C: CaHandler, V: ChallengeValidator> Service<S, C, V> {
         }
         Ok(())
     }
+}
+
+/// What [`Service::challenge`] answers.
+#[derive(Debug)]
+pub struct ChallengeReply {
+    /// The response for the client.
+    pub response: Response<proto::Challenge>,
+    /// Whether this request moved the challenge to processing. If so, the
+    /// caller must run [`Service::validate_challenge`] once it has answered
+    /// the client; no other request will.
+    pub validate: bool,
 }

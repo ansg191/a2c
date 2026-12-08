@@ -7,7 +7,6 @@ use a2c_api::{
     AccountId, AuthorizationId, CaHandler, CertificateId, ChallengeId, ChallengeValidator, OrderId,
     Store,
 };
-use a2c_proto::ChallengeStatus;
 use a2c_service::Service;
 use axum::{
     extract::{Path, Request, State},
@@ -201,8 +200,8 @@ where
     Ok(render(&response, Some(JSON), to_json(&response.body)))
 }
 
-/// A challenge resource. A challenge left processing is validated on a
-/// spawned task, after the client has its answer.
+/// A challenge resource. The request that moves a challenge to processing
+/// has it validated on a spawned task, after the client has its answer.
 pub async fn challenge<S, C, V>(
     State(service): Shared<S, C, V>,
     Path(id): Path<String>,
@@ -214,8 +213,8 @@ where
     V: ChallengeValidator + 'static,
 {
     let id = ChallengeId::new(id);
-    let response = service.challenge(&id, &jws).await?;
-    if response.body.status == ChallengeStatus::Processing {
+    let reply = service.challenge(&id, &jws).await?;
+    if reply.validate {
         let service = Arc::clone(&service);
         tokio::spawn(async move {
             if let Err(error) = service.validate_challenge(&id).await {
@@ -228,6 +227,7 @@ where
             }
         });
     }
+    let response = reply.response;
     Ok(render(&response, Some(JSON), to_json(&response.body)))
 }
 

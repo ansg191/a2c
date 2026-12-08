@@ -44,8 +44,9 @@ impl<S: Store, C: CaHandler, V: ChallengeValidator> Service<S, C, V> {
         // Authorizations first: expiring one invalidates its order, which
         // then no longer shows up as an expired order.
         for mut authorization in self.store.expired_authorizations(now).await? {
-            self.expire_authorization(&mut authorization).await?;
-            report.authorizations_expired += 1;
+            if self.expire_authorization(&mut authorization).await? {
+                report.authorizations_expired += 1;
+            }
         }
         for mut order in self.store.expired_orders(now).await? {
             self.expire_order(&mut order).await?;

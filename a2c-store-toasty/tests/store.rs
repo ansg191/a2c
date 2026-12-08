@@ -416,7 +416,12 @@ async fn orders(store: &ToastyStore) {
         expires: at(7_000),
         ..authorizations[0].clone()
     };
-    store.update_authorization(&updated).await.unwrap();
+    assert!(
+        store
+            .update_authorization(&updated, AuthorizationStatus::Pending)
+            .await
+            .unwrap()
+    );
     assert_eq!(
         store.authorization(&updated.id).await.unwrap().as_ref(),
         Some(&updated)
@@ -431,7 +436,12 @@ async fn orders(store: &ToastyStore) {
         error: Some(Problem::new(ErrorType::Connection, "refused")),
         ..challenges[2].clone()
     };
-    store.update_challenge(&updated).await.unwrap();
+    assert!(
+        store
+            .update_challenge(&updated, ChallengeStatus::Pending)
+            .await
+            .unwrap()
+    );
     assert_eq!(
         store.challenge(&updated.id).await.unwrap().as_ref(),
         Some(&updated)
@@ -451,17 +461,163 @@ async fn orders(store: &ToastyStore) {
     ));
     assert!(matches!(
         store
-            .update_authorization(&authorization("none", "carol", "o-first"))
+            .update_authorization(
+                &authorization("none", "carol", "o-first"),
+                AuthorizationStatus::Pending
+            )
             .await,
         Err(StoreError::NotFound)
     ));
     assert!(matches!(
         store
-            .update_challenge(&challenge("none", "az-1", ChallengeType::Http01))
+            .update_challenge(
+                &challenge("none", "az-1", ChallengeType::Http01),
+                ChallengeStatus::Pending
+            )
             .await,
         Err(StoreError::NotFound)
     ));
     assert_eq!(store.order(&OrderId::new("none")).await.unwrap(), None);
+}
+
+/// Challenges and authorizations are only written while they have the
+/// status the writer expects, so of concurrent writers from the same status
+/// exactly one gets through.
+async fn compare_and_set(store: &ToastyStore) {
+    let pending = authorization("cas-az", "carol", "cas-order");
+    let first = challenge("cas-ch", "cas-az", ChallengeType::Http01);
+    store
+        .insert_order(
+            &order("cas-order", "carol", &["cas-az"]),
+            std::slice::from_ref(&pending),
+            std::slice::from_ref(&first),
+        )
+        .await
+        .unwrap();
+
+    let valid = Authorization {
+        status: AuthorizationStatus::Valid,
+        ..pending.clone()
+    };
+    assert!(
+        !store
+            .update_authorization(&valid, AuthorizationStatus::Deactivated)
+            .await
+            .unwrap()
+    );
+    assert_eq!(
+        store.authorization(&pending.id).await.unwrap().as_ref(),
+        Some(&pending)
+    );
+    assert!(
+        store
+            .update_authorization(&valid, AuthorizationStatus::Pending)
+            .await
+            .unwrap()
+    );
+    assert!(
+        !store
+            .update_authorization(&pending, AuthorizationStatus::Pending)
+            .await
+            .unwrap()
+    );
+    assert_eq!(
+        store.authorization(&pending.id).await.unwrap().as_ref(),
+        Some(&valid)
+    );
+
+    let processing = Challenge {
+        status: ChallengeStatus::Processing,
+        ..first.clone()
+    };
+    assert!(
+        !store
+            .update_challenge(&processing, ChallengeStatus::Valid)
+            .await
+            .unwrap()
+    );
+    assert!(
+        store
+            .update_challenge(&processing, ChallengeStatus::Pending)
+            .await
+            .unwrap()
+    );
+    assert!(
+        !store
+            .update_challenge(&processing, ChallengeStatus::Pending)
+            .await
+            .unwrap()
+    );
+    assert_eq!(
+        store.challenge(&first.id).await.unwrap().as_ref(),
+        Some(&processing)
+    );
+
+    for round in 0..5 {
+        let order_id = format!("cas-race-order-{round}");
+        let authorization_id = format!("cas-race-az-{round}");
+        let authorization = authorization(&authorization_id, "carol", &order_id);
+        let challenge = challenge(
+            &format!("cas-race-ch-{round}"),
+            &authorization_id,
+            ChallengeType::Http01,
+        );
+        store
+            .insert_order(
+                &order(&order_id, "carol", &[&authorization_id]),
+                std::slice::from_ref(&authorization),
+                std::slice::from_ref(&challenge),
+            )
+            .await
+            .unwrap();
+
+        let claims: Vec<_> = (0..16)
+            .map(|_| {
+                let store = store.clone();
+                let processing = Challenge {
+                    status: ChallengeStatus::Processing,
+                    ..challenge.clone()
+                };
+                tokio::spawn(async move {
+                    store
+                        .update_challenge(&processing, ChallengeStatus::Pending)
+                        .await
+                        .unwrap()
+                })
+            })
+            .collect();
+        let mut won = 0;
+        for claim in claims {
+            won += u32::from(claim.await.unwrap());
+        }
+        assert_eq!(won, 1);
+
+        // Settling the authorization races the same way, whatever it is
+        // settled to.
+        let settles: Vec<_> = [AuthorizationStatus::Valid, AuthorizationStatus::Invalid]
+            .into_iter()
+            .cycle()
+            .take(16)
+            .map(|status| {
+                let store = store.clone();
+                let settled = Authorization {
+                    status,
+                    ..authorization.clone()
+                };
+                tokio::spawn(async move {
+                    store
+                        .update_authorization(&settled, AuthorizationStatus::Pending)
+                        .await
+                        .unwrap()
+                })
+            })
+            .collect();
+        let mut won = 0;
+        for settle in settles {
+            won += u32::from(settle.await.unwrap());
+        }
+        assert_eq!(won, 1);
+    }
 }
 
 /// An order is stored with all of its authorizations and challenges or not
@@ -590,7 +746,12 @@ async fn housekeeping(store: &ToastyStore) {
     // Once the server core has moved them on they are no longer reported.
     for mut authorization in expired {
         authorization.status = AuthorizationStatus::Expired;
-        store.update_authorization(&authorization).await.unwrap();
+        assert!(
+            store
+                .update_authorization(&authorization, AuthorizationStatus::Pending)
+                .await
+                .unwrap()
+        );
     }
     assert!(store.expired_authorizations(now).await.unwrap().is_empty());
 }
@@ -772,6 +933,7 @@ async fn check(store: &ToastyStore) {
     accounts(store).await;
     orders(store).await;
     order_insert_is_atomic(store).await;
+    compare_and_set(store).await;
     housekeeping(store).await;
     certificates(store).await;
     large_values(store).await;

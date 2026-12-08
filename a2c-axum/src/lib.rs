@@ -9,7 +9,8 @@
 //!   `application/problem+json`, certificates as
 //!   `application/pem-certificate-chain`;
 //! - once a client has responded to a challenge, its validation runs on a
-//!   spawned task.
+//!   spawned task, started by the one request that moved the challenge to
+//!   processing.
 //!
 //! The paths are relative to the root of the router. If the service's
 //! [`base_url`](a2c_service::Config::base_url) has a path, nest the router

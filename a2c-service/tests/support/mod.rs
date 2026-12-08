@@ -16,8 +16,9 @@ use a2c_api::{
     OrderId, Store, StoreError, ValidationRequest,
 };
 use a2c_proto::{
-    AuthorizationStatus, Base64Url, CertId, ChallengeType, ErrorType, FlattenedJws, Identifier,
-    Jwk, OrderStatus, Problem, ProtectedHeader, RevocationReason, SignatureAlgorithm, Timestamp,
+    AuthorizationStatus, Base64Url, CertId, ChallengeStatus, ChallengeType, ErrorType,
+    FlattenedJws, Identifier, Jwk, OrderStatus, Problem, ProtectedHeader, RevocationReason,
+    SignatureAlgorithm, Timestamp,
 };
 use a2c_service::{Config, Error, Service};
 use aws_lc_rs::{
@@ -90,6 +91,25 @@ fn replace<T: Clone, K: PartialEq>(
         .ok_or(StoreError::NotFound)?;
     *slot = new.clone();
     Ok(())
+}
+
+/// Replaces the element with the same ID as `new` if it passes `check`, and
+/// says whether it did.
+fn replace_if<T: Clone, K: PartialEq>(
+    items: &mut [T],
+    new: &T,
+    key: impl Fn(&T) -> &K,
+    check: impl Fn(&T) -> bool,
+) -> Result<bool, StoreError> {
+    let slot = items
+        .iter_mut()
+        .find(|item| key(item) == key(new))
+        .ok_or(StoreError::NotFound)?;
+    if !check(slot) {
+        return Ok(false);
+    }
+    *slot = new.clone();
+    Ok(true)
 }
 
 impl MemoryStore {
@@ -220,8 +240,19 @@ impl Store for MemoryStore {
         Ok(self.with(|s| s.authorizations.iter().find(|a| a.id == *id).cloned()))
     }
 
-    async fn update_authorization(&self, authorization: &Authorization) -> Result<(), StoreError> {
-        self.with(|s| replace(&mut s.authorizations, authorization, |a| &a.id))
+    async fn update_authorization(
+        &self,
+        authorization: &Authorization,
+        expected: AuthorizationStatus,
+    ) -> Result<bool, StoreError> {
+        self.with(|s| {
+            replace_if(
+                &mut s.authorizations,
+                authorization,
+                |a| &a.id,
+                |a| a.status == expected,
+            )
+        })
     }
 
     async fn authorizations_by_order(
@@ -254,8 +285,19 @@ impl Store for MemoryStore {
         Ok(self.with(|s| s.challenges.iter().find(|c| c.id == *id).cloned()))
     }
 
-    async fn update_challenge(&self, challenge: &Challenge) -> Result<(), StoreError> {
-        self.with(|s| replace(&mut s.challenges, challenge, |c| &c.id))
+    async fn update_challenge(
+        &self,
+        challenge: &Challenge,
+        expected: ChallengeStatus,
+    ) -> Result<bool, StoreError> {
+        self.with(|s| {
+            replace_if(
+                &mut s.challenges,
+                challenge,
+                |c| &c.id,
+                |c| c.status == expected,
+            )
+        })
     }
 
     async fn challenges_by_authorization(

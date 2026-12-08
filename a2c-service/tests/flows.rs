@@ -57,13 +57,24 @@ fn fetch_authorization(service: &TestService, client: &Client, url: &str) -> pro
         .body
 }
 
-/// Responds to a challenge and runs its validation.
-fn respond(service: &TestService, client: &Client, challenge_url: &str) -> proto::Challenge {
+/// Responds to a challenge, without validating it.
+fn post_challenge(
+    service: &TestService,
+    client: &Client,
+    challenge_url: &str,
+) -> a2c_service::ChallengeReply {
     let challenge_id = ChallengeId::new(id(challenge_url));
     let request = client.request(service, challenge_url, Some(&json!({})));
-    let response = block_on(service.challenge(&challenge_id, &request)).unwrap();
-    block_on(service.validate_challenge(&challenge_id)).unwrap();
-    response.body
+    block_on(service.challenge(&challenge_id, &request)).unwrap()
+}
+
+/// Responds to a challenge and runs its validation, as the reply says.
+fn respond(service: &TestService, client: &Client, challenge_url: &str) -> proto::Challenge {
+    let reply = post_challenge(service, client, challenge_url);
+    if reply.validate {
+        block_on(service.validate_challenge(&ChallengeId::new(id(challenge_url)))).unwrap();
+    }
+    reply.response.body
 }
 
 /// Completes the first challenge of every authorization of an order.
@@ -614,6 +625,82 @@ fn failed_validation() {
     let cause = &order.error.unwrap().subproblems[0];
     assert_eq!(cause.kind, ErrorType::Connection);
     assert_eq!(cause.identifier, Some(Identifier::dns("example.org")));
+}
+
+#[test]
+fn one_request_starts_validation() {
+    let service = service();
+    let client = register(&service);
+    let (_, order) = order_for(&service, &client, &["example.org"]);
+    let authorization = fetch_authorization(&service, &client, &order.authorizations[0]);
+    let url = &authorization.challenges[0].url;
+    let challenge_id = ChallengeId::new(id(url));
+
+    let first = post_challenge(&service, &client, url);
+    assert!(first.validate);
+    assert_eq!(first.response.body.status, ChallengeStatus::Processing);
+
+    // Neither a repeated response nor a fetch starts another validation.
+    let again = post_challenge(&service, &client, url);
+    assert!(!again.validate);
+    assert_eq!(again.response.body.status, ChallengeStatus::Processing);
+    let fetched = block_on(service.challenge(&challenge_id, &client.get(&service, url))).unwrap();
+    assert!(!fetched.validate);
+
+    block_on(service.validate_challenge(&challenge_id)).unwrap();
+    block_on(service.validate_challenge(&challenge_id)).unwrap();
+    assert_eq!(service.validator().requests.lock().unwrap().len(), 1);
+    let authorization = fetch_authorization(&service, &client, &order.authorizations[0]);
+    assert_eq!(authorization.status, AuthorizationStatus::Valid);
+}
+
+#[test]
+fn deactivation_during_validation_stands() {
+    let service = service();
+    let client = register(&service);
+    let (order_id, order) = order_for(&service, &client, &["example.org"]);
+    let url = &order.authorizations[0];
+    let authorization = fetch_authorization(&service, &client, url);
+    let challenge_url = &authorization.challenges[0].url;
+    assert!(post_challenge(&service, &client, challenge_url).validate);
+
+    // The client deactivates the authorization while it is being validated.
+    let authorization_id = AuthorizationId::new(id(url));
+    let request = client.request(&service, url, Some(&json!({ "status": "deactivated" })));
+    let deactivated = block_on(service.authorization(&authorization_id, &request)).unwrap();
+    assert_eq!(deactivated.body.status, AuthorizationStatus::Deactivated);
+
+    block_on(service.validate_challenge(&ChallengeId::new(id(challenge_url)))).unwrap();
+    let authorization = fetch_authorization(&service, &client, url);
+    assert_eq!(authorization.status, AuthorizationStatus::Deactivated);
+    assert_eq!(
+        fetch_order(&service, &client, &order_id).status,
+        OrderStatus::Invalid
+    );
+}
+
+#[test]
+fn first_challenge_result_stands() {
+    let service = service();
+    let client = register(&service);
+    let (order_id, order) = order_for(&service, &client, &["example.org"]);
+    let url = &order.authorizations[0];
+    let authorization = fetch_authorization(&service, &client, url);
+    let [passing, failing] = [0, 1].map(|i| authorization.challenges[i].url.clone());
+    assert!(post_challenge(&service, &client, &passing).validate);
+    assert!(post_challenge(&service, &client, &failing).validate);
+
+    block_on(service.validate_challenge(&ChallengeId::new(id(&passing)))).unwrap();
+    *service.validator().fail_with.lock().unwrap() =
+        Some(Problem::new(ErrorType::Connection, "connection refused"));
+    block_on(service.validate_challenge(&ChallengeId::new(id(&failing)))).unwrap();
+
+    let authorization = fetch_authorization(&service, &client, url);
+    assert_eq!(authorization.status, AuthorizationStatus::Valid);
+    assert_eq!(
+        fetch_order(&service, &client, &order_id).status,
+        OrderStatus::Ready
+    );
 }
 
 #[test]

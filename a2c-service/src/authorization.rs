@@ -32,23 +32,42 @@ impl<S: Store, C: CaHandler, V: ChallengeValidator> Service<S, C, V> {
         Ok(authorization)
     }
 
+    /// Expires a pending authorization, unless something else settles it
+    /// first. Either way `authorization` ends up as stored.
     pub(crate) async fn expire_authorization(
         &self,
         authorization: &mut Authorization,
-    ) -> Result<(), Error> {
+    ) -> Result<bool, Error> {
         self.set_authorization_status(authorization, AuthorizationStatus::Expired)
             .await
     }
 
-    /// Changes the status of an authorization and lets its order follow.
+    /// Moves an authorization from the status it has to `status`, and lets
+    /// its order follow.
+    ///
+    /// Returns `false`, and reloads `authorization` as stored, if its status
+    /// has changed in the store since it was loaded: then nothing is written.
     pub(crate) async fn set_authorization_status(
         &self,
         authorization: &mut Authorization,
         status: AuthorizationStatus,
-    ) -> Result<(), Error> {
+    ) -> Result<bool, Error> {
+        let expected = authorization.status;
         authorization.status = status;
-        self.store.update_authorization(authorization).await?;
-        self.settle_order(&authorization.order_id).await
+        if !self
+            .store
+            .update_authorization(authorization, expected)
+            .await?
+        {
+            *authorization = self
+                .store
+                .authorization(&authorization.id)
+                .await?
+                .ok_or_else(|| Error::internal("authorization vanished from the store"))?;
+            return Ok(false);
+        }
+        self.settle_order(&authorization.order_id).await?;
+        Ok(true)
     }
 
     /// An authorization resource: fetch (POST-as-GET) or deactivate
@@ -68,20 +87,28 @@ impl<S: Store, C: CaHandler, V: ChallengeValidator> Service<S, C, V> {
                     "a client can only set the authorization status to deactivated",
                 ));
             }
-            match authorization.status {
-                AuthorizationStatus::Pending | AuthorizationStatus::Valid => {
-                    self.set_authorization_status(
-                        &mut authorization,
-                        AuthorizationStatus::Deactivated,
-                    )
-                    .await?;
-                }
-                AuthorizationStatus::Deactivated => {}
-                status => {
-                    return Err(Error::malformed(
-                        format!("an authorization that is {status:?} cannot be deactivated")
-                            .to_lowercase(),
-                    ));
+            // A status that changes under the request is looked at again:
+            // statuses only move forward, so this ends.
+            loop {
+                match authorization.status {
+                    AuthorizationStatus::Pending | AuthorizationStatus::Valid => {
+                        if self
+                            .set_authorization_status(
+                                &mut authorization,
+                                AuthorizationStatus::Deactivated,
+                            )
+                            .await?
+                        {
+                            break;
+                        }
+                    }
+                    AuthorizationStatus::Deactivated => break,
+                    status => {
+                        return Err(Error::malformed(
+                            format!("an authorization that is {status:?} cannot be deactivated")
+                                .to_lowercase(),
+                        ));
+                    }
                 }
             }
         }

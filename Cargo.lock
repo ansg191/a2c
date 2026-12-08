@@ -92,6 +92,7 @@ dependencies = [
  "a2c-api",
  "a2c-proto",
  "backon",
+ "rusqlite",
  "thiserror",
  "toasty",
  "tokio",

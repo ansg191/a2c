@@ -28,6 +28,36 @@ macro_rules! exists {
     };
 }
 
+/// Overwrites the row `$query` finds with the row `$new` evaluates to, if
+/// the stored row's status is still `$expected`, and says whether it did.
+///
+/// The overwrite is conditioned on the row's `#[version]`, so it is atomic:
+/// should another write land between loading the row and overwriting it, the
+/// overwrite fails, and the row is loaded and checked again.
+macro_rules! compare_and_set {
+    ($query:expr, $new:expr, $expected:expr, $db:expr) => {
+        loop {
+            let Some(mut row) = $query
+                .first()
+                .exec($db)
+                .await
+                .map_err(|e| ::a2c_api::StoreError::Backend(e.into()))?
+            else {
+                break Err(::a2c_api::StoreError::NotFound);
+            };
+            if row.status != $expected.into() {
+                break Ok(false);
+            }
+            match row.overwrite($new, $db).await {
+                Ok(()) => break Ok(true),
+                Err(e) if e.is_condition_failed() => continue,
+                Err(e) if e.is_record_not_found() => break Err(::a2c_api::StoreError::NotFound),
+                Err(e) => break Err(::a2c_api::StoreError::Backend(e.into())),
+            }
+        }
+    };
+}
+
 /// Runs the body of a `Store` method, again if it
 /// [collides](crate::store::is_collision) with a concurrent operation.
 ///

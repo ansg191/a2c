@@ -22,6 +22,10 @@ pub struct AuthorizationRow {
     #[index]
     pub status: AuthorizationStatus,
     pub expires: Instant,
+    /// Bumped by every write. An update through a loaded row only applies
+    /// if the row has not been written since it was loaded.
+    #[version]
+    pub version: u64,
 
     #[has_many(pair = authorization)]
     pub challenges: Deferred<Vec<ChallengeRow>>,
@@ -105,6 +109,8 @@ impl From<&Authorization> for AuthorizationRow {
             wildcard: authorization.wildcard,
             status: authorization.status.into(),
             expires: authorization.expires.into(),
+            // Set by toasty when the row is inserted.
+            version: 0,
             challenges: Deferred::default(),
         }
     }
@@ -139,15 +145,22 @@ impl AuthorizationRow {
         })
     }
 
-    /// Replaces every column of the row with the same ID.
-    pub async fn replace(self, executor: &mut dyn toasty::Executor) -> toasty::Result<()> {
-        Self::update_by_id(self.id)
-            .account_id(self.account_id)
-            .order_id(self.order_id)
-            .identifier(self.identifier)
-            .wildcard(self.wildcard)
-            .status(self.status)
-            .expires(self.expires)
+    /// Overwrites this row, as loaded, with the columns of `new`.
+    ///
+    /// Fails with a condition-failed error if the row has been written since
+    /// it was loaded, and with a record-not-found error if it is gone.
+    pub async fn overwrite(
+        &mut self,
+        new: Self,
+        executor: &mut dyn toasty::Executor,
+    ) -> toasty::Result<()> {
+        self.update()
+            .account_id(new.account_id)
+            .order_id(new.order_id)
+            .identifier(new.identifier)
+            .wildcard(new.wildcard)
+            .status(new.status)
+            .expires(new.expires)
             .exec(executor)
             .await
     }

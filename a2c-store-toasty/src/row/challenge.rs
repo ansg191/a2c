@@ -28,6 +28,10 @@ pub struct ChallengeRow {
     #[cfg_attr(any(feature = "sqlite", feature = "turso"), column(type = text))]
     #[cfg_attr(not(any(feature = "sqlite", feature = "turso")), column(type = json))]
     pub error: Option<Json<Problem>>,
+    /// Bumped by every write. An update through a loaded row only applies
+    /// if the row has not been written since it was loaded.
+    #[version]
+    pub version: u64,
 }
 
 /// [`proto::ChallengeStatus`] as a column.
@@ -74,6 +78,8 @@ impl ChallengeRow {
             status: challenge.status.into(),
             validated: challenge.validated.map(Instant::from),
             error: challenge.error.clone().map(Json),
+            // Set by toasty when the row is inserted.
+            version: 0,
         }
     }
 
@@ -90,16 +96,23 @@ impl ChallengeRow {
         })
     }
 
-    /// Replaces every column of the row with the same ID, except its
+    /// Overwrites this row, as loaded, with the columns of `new`, except its
     /// `position`.
-    pub async fn replace(self, executor: &mut dyn toasty::Executor) -> toasty::Result<()> {
-        Self::update_by_id(self.id)
-            .authorization_id(self.authorization_id)
-            .kind(self.kind)
-            .token(self.token)
-            .status(self.status)
-            .validated(self.validated)
-            .error(self.error)
+    ///
+    /// Fails with a condition-failed error if the row has been written since
+    /// it was loaded, and with a record-not-found error if it is gone.
+    pub async fn overwrite(
+        &mut self,
+        new: Self,
+        executor: &mut dyn toasty::Executor,
+    ) -> toasty::Result<()> {
+        self.update()
+            .authorization_id(new.authorization_id)
+            .kind(new.kind)
+            .token(new.token)
+            .status(new.status)
+            .validated(new.validated)
+            .error(new.error)
             .exec(executor)
             .await
     }
