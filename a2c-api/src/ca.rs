@@ -61,6 +61,8 @@ pub struct IssuanceRequest {
     /// Validity the client asked for, if any.
     pub not_before: Option<Timestamp>,
     pub not_after: Option<Timestamp>,
+    /// The time of the request, for a CA that dates the certificate itself.
+    pub now: Timestamp,
 }
 
 /// Outcome of [`CaHandler::issue`] and [`CaHandler::poll`].

@@ -11,6 +11,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "a2c-ca-local"
+version = "0.1.0"
+dependencies = [
+ "a2c-api",
+ "a2c-proto",
+ "aws-lc-rs",
+ "rcgen",
+ "rustls-pki-types",
+ "thiserror",
+ "time",
+ "tokio",
+ "x509-parser",
+]
+
+[[package]]
 name = "a2c-challenge"
 version = "0.1.0"
 dependencies = [

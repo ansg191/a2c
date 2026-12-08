@@ -1,0 +1,18 @@
+[package]
+name = "a2c-ca-local"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+a2c-api = { path = "../a2c-api" }
+a2c-proto = { path = "../a2c-proto" }
+aws-lc-rs = "1.19.0"
+rcgen = { version = "0.14.12", default-features = false, features = ["aws_lc_rs", "x509-parser"] }
+rustls-pki-types = "1.16.0"
+thiserror = "2.0.21"
+time = "0.3.55"
+x509-parser = "0.18.1"
+
+[dev-dependencies]
+tokio = { version = "1.54.1", features = ["macros", "rt"] }
+rcgen = { version = "0.14.12", default-features = false, features = ["aws_lc_rs", "pem", "x509-parser"] }

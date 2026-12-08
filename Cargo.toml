@@ -1,3 +1,3 @@
 [workspace]
 resolver = "3"
-members = ["a2c-api", "a2c-challenge", "a2c-proto", "a2c-service", "a2c-store-toasty"]
+members = ["a2c-api", "a2c-ca-local", "a2c-challenge", "a2c-proto", "a2c-service", "a2c-store-toasty"]
