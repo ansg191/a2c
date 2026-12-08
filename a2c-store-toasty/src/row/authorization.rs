@@ -32,6 +32,9 @@ pub struct AuthorizationRow {
 pub struct Identifier {
     /// The wire name of the type, which is an open registry.
     pub kind: String,
+    /// `TEXT`: a DNS name may be 253 characters long, past MySQL's default
+    /// `VARCHAR(191)`.
+    #[column(type = text)]
     pub value: String,
 }
 

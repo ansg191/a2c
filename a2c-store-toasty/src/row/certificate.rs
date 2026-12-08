@@ -1,12 +1,10 @@
 use a2c_api::{self as api, AccountId, Certificate, CertificateId, OrderId};
-use a2c_proto::RevocationReason;
+use a2c_proto::{Base64Url, RevocationReason};
 use toasty::Deferred;
 
 use super::{
     AccountRow, OrderRow, RowError,
-    codec::{
-        Instant, chain_from_blob, chain_to_blob, fingerprint_from_hex, fingerprint_to_hex, parse,
-    },
+    codec::{Instant, fingerprint_from_hex, fingerprint_to_hex, parse},
     decode_error,
 };
 
@@ -23,8 +21,12 @@ pub struct CertificateRow {
     pub account_id: String,
     #[belongs_to]
     pub account: Deferred<AccountRow>,
-    /// See [`chain_to_blob`].
-    pub chain: Vec<u8>,
+    /// One certificate per element, as unpadded base64url DER.
+    ///
+    /// A list of strings, not one blob: toasty stores it as an array on
+    /// PostgreSQL and a JSON document elsewhere, none of which is held to
+    /// the 64 KiB of MySQL's `BLOB`.
+    pub chain: Vec<String>,
     /// Lowercase hex. Unique: it is a hash of the certificate, so a second
     /// row with the same one is the same certificate stored twice.
     #[unique]
@@ -83,7 +85,11 @@ impl TryFrom<&Certificate> for CertificateRow {
             order: Deferred::default(),
             account_id: certificate.account_id.as_str().to_owned(),
             account: Deferred::default(),
-            chain: chain_to_blob(&certificate.chain)?,
+            chain: certificate
+                .chain
+                .iter()
+                .map(|der| Base64Url::from(der.as_slice()).to_string())
+                .collect(),
             fingerprint: fingerprint_to_hex(&certificate.fingerprint),
             cert_id: certificate.cert_id.as_ref().map(ToString::to_string),
             not_before: certificate.not_before.into(),
@@ -106,7 +112,11 @@ impl TryFrom<CertificateRow> for Certificate {
             id: CertificateId::new(row.id),
             order_id: OrderId::new(row.order_id),
             account_id: AccountId::new(row.account_id),
-            chain: chain_from_blob(&row.chain)?,
+            chain: row
+                .chain
+                .iter()
+                .map(|der| parse::<Base64Url>("chain", der).map(|der| der.0))
+                .collect::<Result<_, _>>()?,
             fingerprint: fingerprint_from_hex(&row.fingerprint)?,
             cert_id: row
                 .cert_id

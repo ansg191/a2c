@@ -717,6 +717,55 @@ async fn certificates(store: &ToastyStore) {
     ));
 }
 
+/// Values at the size limits of what they hold, which are past the size of
+/// a plain `VARCHAR` or `BLOB` column on MySQL.
+async fn large_values(store: &ToastyStore) {
+    // The longest DNS name: four labels of 63 characters, one of 61.
+    let label = "a".repeat(63);
+    let long_name = format!("{label}.{label}.{label}.{}", "b".repeat(61));
+    assert_eq!(long_name.len(), 253);
+    let long_order = Order {
+        identifiers: vec![Identifier::dns(&long_name)],
+        ..order("o-long", "dave", &["az-long"])
+    };
+    let long_authorization = Authorization {
+        identifier: Identifier::dns(&long_name),
+        ..authorization("az-long", "dave", "o-long")
+    };
+    let long_challenge = challenge("ch-long", "az-long", ChallengeType::Http01);
+    store
+        .insert_order(
+            &long_order,
+            std::slice::from_ref(&long_authorization),
+            std::slice::from_ref(&long_challenge),
+        )
+        .await
+        .unwrap();
+    assert_eq!(
+        store.order(&long_order.id).await.unwrap().as_ref(),
+        Some(&long_order)
+    );
+    assert_eq!(
+        store
+            .authorization(&long_authorization.id)
+            .await
+            .unwrap()
+            .as_ref(),
+        Some(&long_authorization)
+    );
+
+    // A chain past 64 KiB, as of a certificate with many long names.
+    let big = Certificate {
+        chain: vec![vec![0x30; 100 * 1024], vec![0x31; 2 * 1024]],
+        ..certificate("c-big", 200)
+    };
+    store.insert_certificate(&big).await.unwrap();
+    assert_eq!(
+        store.certificate(&big.id).await.unwrap().as_ref(),
+        Some(&big)
+    );
+}
+
 async fn check(store: &ToastyStore) {
     nonces(store).await;
     nonce_race(store).await;
@@ -725,6 +774,7 @@ async fn check(store: &ToastyStore) {
     order_insert_is_atomic(store).await;
     housekeeping(store).await;
     certificates(store).await;
+    large_values(store).await;
 }
 
 // --- The databases ---
