@@ -1,0 +1,25 @@
+[package]
+name = "a2c-axum"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+a2c-api = { path = "../a2c-api" }
+a2c-proto = { path = "../a2c-proto" }
+a2c-service = { path = "../a2c-service" }
+axum = { version = "0.8.9", default-features = false }
+serde = "1.0.229"
+serde_json = "1.0.157"
+thiserror = "2.0.21"
+tokio = { version = "1.54.1", features = ["rt"] }
+tracing = "0.1.44"
+
+[dev-dependencies]
+a2c-ca-local = { path = "../a2c-ca-local" }
+a2c-store-toasty = { path = "../a2c-store-toasty" }
+aws-lc-rs = "1.19.0"
+http-body-util = "0.1.5"
+rcgen = { version = "0.14.12", default-features = false, features = ["aws_lc_rs", "pem", "x509-parser"] }
+rustls-pki-types = "1.16.0"
+tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread", "time"] }
+tower = { version = "0.5.3", features = ["util"] }
