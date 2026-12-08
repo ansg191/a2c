@@ -976,8 +976,33 @@ async fn server(variable: &str) -> Option<ToastyStore> {
 #[tokio::test(flavor = "multi_thread")]
 async fn sqlite_in_memory() {
     let store = ToastyStore::connect("sqlite::memory:").await.unwrap();
-    store.push_schema().await.unwrap();
+    assert!(store.migrate().await.unwrap() > 0);
     check(&store).await;
+}
+
+/// Migrating a database that is up to date changes nothing.
+#[cfg(feature = "sqlite")]
+#[tokio::test(flavor = "multi_thread")]
+async fn sqlite_migrate_twice() {
+    let store = ToastyStore::connect("sqlite::memory:").await.unwrap();
+    store.migrate().await.unwrap();
+    assert_eq!(store.migrate().await.unwrap(), 0);
+    check(&store).await;
+}
+
+/// The migrations create unprefixed tables, which a prefixed `Db` would not
+/// find.
+#[cfg(feature = "sqlite")]
+#[tokio::test(flavor = "multi_thread")]
+async fn sqlite_migrate_prefixed() {
+    let db = Db::builder()
+        .models(ToastyStore::models())
+        .table_name_prefix("a2c_")
+        .connect("sqlite::memory:")
+        .await
+        .unwrap();
+    let store = ToastyStore::new(db);
+    assert!(store.migrate().await.unwrap_err().is_unsupported_feature());
 }
 
 /// Unlike an in-memory database, a file is open on several connections.
@@ -1011,7 +1036,7 @@ async fn sqlite_file() {
 #[tokio::test(flavor = "multi_thread")]
 async fn turso_in_memory() {
     let store = ToastyStore::connect("turso::memory:").await.unwrap();
-    store.push_schema().await.unwrap();
+    assert!(store.migrate().await.unwrap() > 0);
     check(&store).await;
 }
 

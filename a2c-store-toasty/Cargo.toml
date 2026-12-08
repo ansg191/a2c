@@ -17,7 +17,7 @@ a2c-proto = { path = "../a2c-proto" }
 backon = { version = "1.7.0", default-features = false, features = ["std", "tokio-sleep"] }
 rusqlite = { version = "0.43.0", default-features = false, optional = true }
 thiserror = "2.0.21"
-toasty = { version = "0.12.0", features = ["serde"] }
+toasty = { version = "0.12.0", features = ["migration", "serde"] }
 
 [dev-dependencies]
 tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread"] }

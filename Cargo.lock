@@ -3982,8 +3982,11 @@ dependencies = [
  "toasty-driver-sqlite",
  "toasty-driver-turso",
  "toasty-macros",
+ "toasty-sql",
  "tokio",
  "tokio-stream",
+ "toml",
+ "toml_edit",
  "tracing",
  "uuid",
 ]
@@ -4240,8 +4243,11 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "88497dab46de5bf343ec66b05c251e48c6213f3e9170c70a70a823f7abe886a4"
 dependencies = [
  "indexmap",
+ "serde_core",
+ "serde_spanned",
  "toml_datetime",
  "toml_parser",
+ "toml_writer",
  "winnow",
 ]
 
