@@ -8,6 +8,8 @@ use reqwest::{
     redirect,
 };
 
+use crate::BuildError;
+
 const HTTP_PORT: u16 = 80;
 const HTTPS_PORT: u16 = 443;
 const DEFAULT_TIMEOUT: Duration = Duration::from_secs(10);
@@ -44,11 +46,6 @@ pub struct Http01ValidatorBuilder {
     port: u16,
     timeout: Duration,
 }
-
-/// The HTTP client of an [`Http01Validator`] could not be set up.
-#[derive(Debug, thiserror::Error)]
-#[error("could not set up the HTTP client")]
-pub struct BuildError(#[source] reqwest::Error);
 
 impl Http01Validator {
     /// A validator with the default settings.
@@ -113,7 +110,7 @@ impl Http01ValidatorBuilder {
             // validator and sends nothing secret.
             .tls_danger_accept_invalid_certs(true)
             .build()
-            .map_err(BuildError)?;
+            .map_err(|error| BuildError(error.into()))?;
         Ok(Http01Validator { client, port })
     }
 }
