@@ -17,8 +17,7 @@
 //! use a2c_store_toasty::ToastyStore;
 //!
 //! let store = ToastyStore::connect("sqlite:./acme.db").await?;
-//! // Only for a database that has no tables yet.
-//! store.push_schema().await?;
+//! store.migrate().await?;
 //! # Ok(())
 //! # }
 //! ```
@@ -26,22 +25,29 @@
 //! Toasty runs on [Tokio], so unlike the `Store` trait this implementation
 //! needs a Tokio runtime.
 //!
+//! # Schema
+//!
+//! [`migrate`](ToastyStore::migrate) creates the store's tables, and on a
+//! database made by an earlier version of this crate, brings them up to date.
+//! The migrations ship with the crate, one history for each database, and
+//! Toasty records the ones it applied in the table `__toasty_migrations`.
+//! They create tables without a prefix, so they are of no use to a [`Db`]
+//! built with a table name prefix: for one,
+//! [`push_schema`](ToastyStore::push_schema) creates the tables, and keeping
+//! them up to date is left to you.
+//!
 //! # JSON columns
 //!
 //! What the store never looks into, such as an account's key, is kept as
-//! JSON. The column holding it is of the database's `json` type if every
-//! enabled database has one, which SQLite and Turso do not: with the `sqlite`
-//! or `turso` feature enabled it is plain text, on every database.
-//!
-//! The two layouts do not read each other's tables, so settle on the features
-//! before creating a database. For `json` columns that means turning the
-//! default features off.
+//! JSON in a plain text column, on every database, so the layout of the
+//! tables does not depend on the enabled features.
 //!
 //! [Toasty]: https://github.com/tokio-rs/toasty
 //! [Tokio]: https://tokio.rs
 
 #[macro_use]
 mod macros;
+mod migrations;
 mod row;
 mod store;
 
@@ -108,11 +114,50 @@ impl ToastyStore {
         )
     }
 
-    /// Creates the store's tables and indexes.
+    /// Brings the database's tables up to date with this version of the
+    /// crate, creating them if there are none, and returns how many
+    /// migrations it applied.
+    ///
+    /// Each migration runs in a transaction. Should one fail, the ones
+    /// before it stay applied and the ones after it are not attempted.
+    ///
+    /// # Errors
+    ///
+    /// Besides the database's own errors, it fails without changing anything
+    /// if the [`Db`] has a table name prefix, or is of a database the crate
+    /// has no migrations for. The tables must not have been created by
+    /// [`push_schema`](Self::push_schema): the first migration creates them
+    /// and would find them there.
+    pub async fn migrate(&self) -> toasty::Result<usize> {
+        let unprefixed = self
+            .db
+            .schema()
+            .db
+            .tables
+            .iter()
+            .all(|table| migrations::TABLES.contains(&table.name.as_str()));
+        if !unprefixed {
+            return Err(toasty::Error::unsupported_feature(
+                "the store's migrations do not apply to tables with a name prefix",
+            ));
+        }
+        let capability = self.db.capability();
+        let Some(set) = migrations::for_database(capability) else {
+            return Err(toasty::Error::unsupported_feature(format!(
+                "the store has no migrations for {}",
+                capability.driver_name
+            )));
+        };
+        Ok(set.apply(&self.db).await?.applied())
+    }
+
+    /// Creates the store's tables and indexes, as they are in this version
+    /// of the crate.
     ///
     /// This is for a database that has none of them yet: it fails if a table
-    /// already exists, and it does not migrate tables created by an earlier
-    /// version of this crate.
+    /// already exists. Unlike [`migrate`](Self::migrate), it honors a table
+    /// name prefix, but it records nothing that later migrations could build
+    /// on: tables it creates are never migrated.
     pub async fn push_schema(&self) -> toasty::Result<()> {
         self.db.push_schema().await
     }

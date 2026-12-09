@@ -8,12 +8,20 @@
 //! |-----------|---------------------|-----------------------------------|
 //! | `http-01` | [`Http01Validator`] | `http-01` (RFC 8555 Section 8.3)  |
 //! | `dns-01`  | [`Dns01Validator`]  | `dns-01` (RFC 8555 Section 8.4)   |
+//!
+//! A server that offers more than one challenge type puts its validators
+//! together in a [`CombinedValidator`], which offers `http-01` before
+//! `dns-01` and hands each validation to the validator for its type.
 
+#[cfg(any(feature = "http-01", feature = "dns-01"))]
+mod combined;
 #[cfg(feature = "dns-01")]
 mod dns01;
 #[cfg(feature = "http-01")]
 mod http01;
 
+#[cfg(any(feature = "http-01", feature = "dns-01"))]
+pub use self::combined::CombinedValidator;
 #[cfg(feature = "dns-01")]
 pub use self::dns01::{Dns01Validator, Dns01ValidatorBuilder};
 #[cfg(feature = "http-01")]

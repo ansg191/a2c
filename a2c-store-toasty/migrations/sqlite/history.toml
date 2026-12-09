@@ -1,0 +1,6 @@
+version = 1
+
+[[migrations]]
+id = 2014030497403990288
+name = "0000_initial.sql"
+snapshot_name = "0000_snapshot.toml"

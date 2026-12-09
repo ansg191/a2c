@@ -3,6 +3,7 @@ load("@rules_rs//rs:rust_library.bzl", "rust_library")
 load("@rules_rs//rs:rust_test.bzl", "rust_test")
 
 FEATURES = [
+    "postgresql",
     "sqlite",
 ]
 
@@ -10,6 +11,8 @@ rust_library(
     name = "a2c-store-toasty",
     srcs = glob(["src/**/*.rs"]),
     aliases = aliases(),
+    # Embedded by toasty::embed_migrations!.
+    compile_data = glob(["migrations/**"]),
     crate_features = FEATURES,
     crate_name = "a2c_store_toasty",
     visibility = ["//visibility:public"],

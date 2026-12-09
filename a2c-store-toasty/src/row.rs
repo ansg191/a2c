@@ -4,11 +4,8 @@
 //! Each table has a row type, and next to it the types of the columns that
 //! are more than a plain scalar: an embedded enum for a status, an embedded
 //! struct for a group of columns. What the store never looks into, such as a
-//! key or a problem document, is one column of JSON in its wire format.
-//!
-//! The type of such a column is fixed when the crate is compiled, and a
-//! database rejects a model with a type it does not have. So it is `json`
-//! only if no enabled feature brings in a database without it.
+//! key or a problem document, is one text column holding JSON in its wire
+//! format. Text, not the `json` type, because not every database has one.
 
 mod account;
 mod authorization;

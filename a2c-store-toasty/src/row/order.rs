@@ -19,13 +19,11 @@ pub struct OrderRow {
     #[index]
     pub status: OrderStatus,
     pub expires: Instant,
-    #[cfg_attr(any(feature = "sqlite", feature = "turso"), column(type = text))]
-    #[cfg_attr(not(any(feature = "sqlite", feature = "turso")), column(type = json))]
+    #[column(type = text)]
     pub identifiers: Json<Vec<Identifier>>,
     pub not_before: Option<Instant>,
     pub not_after: Option<Instant>,
-    #[cfg_attr(any(feature = "sqlite", feature = "turso"), column(type = text))]
-    #[cfg_attr(not(any(feature = "sqlite", feature = "turso")), column(type = json))]
+    #[column(type = text)]
     pub error: Option<Json<Problem>>,
     pub authorization_ids: Vec<String>,
     pub certificate_id: Option<String>,

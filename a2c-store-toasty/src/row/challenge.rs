@@ -25,8 +25,7 @@ pub struct ChallengeRow {
     pub token: String,
     pub status: ChallengeStatus,
     pub validated: Option<Instant>,
-    #[cfg_attr(any(feature = "sqlite", feature = "turso"), column(type = text))]
-    #[cfg_attr(not(any(feature = "sqlite", feature = "turso")), column(type = json))]
+    #[column(type = text)]
     pub error: Option<Json<Problem>>,
     /// Bumped by every write. An update through a loaded row only applies
     /// if the row has not been written since it was loaded.

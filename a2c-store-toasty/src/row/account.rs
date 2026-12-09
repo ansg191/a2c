@@ -9,8 +9,7 @@ use super::{AuthorizationRow, CertificateRow, OrderRow, RowError, codec::Instant
 pub struct AccountRow {
     #[key]
     pub id: String,
-    #[cfg_attr(any(feature = "sqlite", feature = "turso"), column(type = text))]
-    #[cfg_attr(not(any(feature = "sqlite", feature = "turso")), column(type = json))]
+    #[column(type = text)]
     pub jwk: Json<Jwk>,
     #[unique]
     pub thumbprint: String,

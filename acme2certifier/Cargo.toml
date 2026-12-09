@@ -1,0 +1,41 @@
+[package]
+name = "acme2certifier"
+version = "0.1.0"
+edition = "2024"
+
+[features]
+default = ["postgresql", "sqlite"]
+postgresql = ["a2c-store-toasty/postgresql"]
+sqlite = ["a2c-store-toasty/sqlite"]
+
+[[bin]]
+name = "acme2certifier"
+path = "src/main.rs"
+doc = false
+
+[dependencies]
+a2c-api = { version = "0.1.0", path = "../a2c-api" }
+a2c-axum = { path = "../a2c-axum" }
+a2c-ca-local = { path = "../a2c-ca-local" }
+a2c-challenge = { path = "../a2c-challenge" }
+a2c-service = { path = "../a2c-service" }
+a2c-store-toasty = { path = "../a2c-store-toasty", default-features = false }
+axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio"] }
+clap = { version = "4.6.10", default-features = false, features = ["std", "derive", "help", "usage", "error-context"] }
+humantime-serde = "1.1.1"
+rustls = { version = "0.23.46", default-features = false, features = ["aws-lc-rs", "std"] }
+serde = { version = "1.0.229", features = ["derive"] }
+thiserror = "2.0.21"
+tokio = { version = "1.54.1", features = ["fs", "macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
+tokio-util = "0.7.20"
+toml = "1.2.3"
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+
+[dev-dependencies]
+a2c-proto = { path = "../a2c-proto" }
+aws-lc-rs = "1.19.0"
+rcgen = { version = "0.14.12", default-features = false, features = ["aws_lc_rs", "pem", "x509-parser"] }
+reqwest = { version = "0.13.5", default-features = false }
+serde_json = "1.0.157"
+x509-parser = { version = "0.18.1", features = ["verify-aws"] }
