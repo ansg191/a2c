@@ -61,15 +61,9 @@ fn example_config_parses() {
     assert_eq!(config.service_config(), expected);
     assert_eq!(config.listen, "127.0.0.1:8080".parse().unwrap());
     assert_eq!(config.housekeeping_interval, HOUR);
-    assert_eq!(
-        config.database.url,
-        "sqlite:/var/lib/acme2certifier/acme.db"
-    );
+    assert_eq!(config.database.url, "sqlite:/var/lib/a2c/acme.db");
     let CaConfig::Local(ca) = &config.ca;
-    assert_eq!(
-        ca.certificate,
-        Path::new("/etc/acme2certifier/ca-chain.pem")
-    );
+    assert_eq!(ca.certificate, Path::new("/etc/a2c/ca-chain.pem"));
     assert_eq!(ca.validity, Some(90 * 24 * HOUR));
     assert_eq!(ca.backdate, Some(HOUR));
     assert_eq!(config.challenges.http01.port, Some(80));

@@ -25,7 +25,7 @@ Puts the configured parts together. `Server::start` connects to and migrates the
 - Error messages follow "failed to …". `ParsePem` reads "`<path>: not a usable PEM file`".
 
 ### Testing Requirements
-- `redacted.rs` tests run in `:unit_test` (`cargo test -p acme2certifier --lib server::`).
+- `redacted.rs` tests run in `:unit_test` (`cargo test -p a2c --lib server::`).
 - `start`/`serve` are exercised by `tests/smoke.rs` (`migrates_once`, `bad_ca_files` matching `StartError::{ReadFile, ParsePem, LocalCa(BuildError::{EmptyChain, NotCa, KeyMismatch})}`, `shuts_down_on_cancel`, `nested_under_base_path`) and by `tests/flow.rs` / `tests/process.rs`.
 
 ### Common Patterns

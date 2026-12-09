@@ -1,4 +1,4 @@
-# acme2certifier configuration.
+# a2c configuration.
 #
 # Every key below can be overridden from the environment: prefix A2C_,
 # nesting separator "__", case-insensitive. Examples:
@@ -45,17 +45,17 @@ renewal_info_retry_after = "6h"
 [database]
 # Required. The scheme picks the backend: "sqlite:<path>" or
 # "postgres://..." / "postgresql://...".
-url = "sqlite:/var/lib/acme2certifier/acme.db"
+url = "sqlite:/var/lib/a2c/acme.db"
 
 [ca]
 # Required. Which CA signs certificates. Only "local" (a2c-ca-local: signs
 # with a CA key on disk) exists today; the keys below are the local ones.
 type = "local"
 # Required. PEM file with the CA certificate first, then its intermediates.
-certificate = "/etc/acme2certifier/ca-chain.pem"
+certificate = "/etc/a2c/ca-chain.pem"
 # Required. PEM file with the CA certificate's private key (PKCS#8, PKCS#1
 # or SEC1).
-key = "/etc/acme2certifier/ca-key.pem"
+key = "/etc/a2c/ca-key.pem"
 # Optional; the defaults are a2c-ca-local's.
 validity = "90d"
 backdate = "1h"

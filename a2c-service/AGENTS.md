@@ -4,7 +4,7 @@
 **Generated:** 2026-12-08 · **Updated:** 2026-12-08
 
 ## Purpose
-The ACME server flows, minus the transport. `Service<S, C, V>` implements the server side of RFC 8555, RFC 8738 IP identifiers and RFC 9773 renewal information on top of the `a2c-api` traits `Store` (`S`), `CaHandler` (`C`) and `ChallengeValidator` (`V`). It authenticates JWS requests, runs the account/order/authorization/challenge/certificate state machines, and returns transport-neutral `Response<T>` or `Error` values. It has no HTTP, no database and no CA of its own: `a2c-axum` routes HTTP requests to it, and the `acme2certifier` binary builds it with concrete backends. Not implemented: external account binding, `newAuthz` pre-authorization, `email` identifiers.
+The ACME server flows, minus the transport. `Service<S, C, V>` implements the server side of RFC 8555, RFC 8738 IP identifiers and RFC 9773 renewal information on top of the `a2c-api` traits `Store` (`S`), `CaHandler` (`C`) and `ChallengeValidator` (`V`). It authenticates JWS requests, runs the account/order/authorization/challenge/certificate state machines, and returns transport-neutral `Response<T>` or `Error` values. It has no HTTP, no database and no CA of its own: `a2c-axum` routes HTTP requests to it, and the `a2c` binary builds it with concrete backends. Not implemented: external account binding, `newAuthz` pre-authorization, `email` identifiers.
 
 ## Key Files
 | File | Description |
@@ -52,7 +52,7 @@ The ACME server flows, minus the transport. `Service<S, C, V>` implements the se
 ### Internal
 - `a2c-api` - `Store`, `CaHandler`, `ChallengeValidator`, domain types (`Account`, `Order`, `Authorization`, `Challenge`, `Certificate`, `Issuance`, ID newtypes), `StoreError`, `CaError`, `BoxError`
 - `a2c-proto` - wire types (`FlattenedJws`, `ProtectedHeader`, `Jwk`, `Problem`, `ErrorType`, `Directory`, `CertId`, `RenewalInfo`, `Timestamp`, ...)
-- Used by: `a2c-axum`, `acme2certifier`
+- Used by: `a2c-axum`, `a2c`
 
 ### External
 - `aws-lc-rs` - signature verification, SHA-256, random tokens (`src/crypto.rs`)

@@ -1,9 +1,9 @@
-//! `acme2certifier --config <file>`: runs the server until SIGINT or
+//! `a2c --config <file>`: runs the server until SIGINT or
 //! SIGTERM.
 
 use std::{error::Error, io::IsTerminal as _, path::PathBuf, process::ExitCode};
 
-use acme2certifier::{Server, ServerConfig};
+use a2c::{Server, ServerConfig};
 use clap::Parser;
 use tokio::net::TcpListener;
 use tokio_util::sync::CancellationToken;

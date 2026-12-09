@@ -1,5 +1,5 @@
 module(
-    name = "acme2certifier",
+    name = "a2c",
     version = "0.1.0",
 )
 

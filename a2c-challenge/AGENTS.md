@@ -4,7 +4,7 @@
 **Generated:** 2026-12-08 · **Updated:** 2026-12-08
 
 ## Purpose
-First-party `a2c_api::ChallengeValidator` implementations, one per ACME challenge type, each behind a cargo feature named after it: `Http01Validator` (`http-01`, RFC 8555 Section 8.3, also for `ip` identifiers per RFC 8738) and `Dns01Validator` (`dns-01`, Section 8.4). `CombinedValidator` bundles whichever validators are configured, offers types in a fixed order (`http-01` before `dns-01`) and dispatches each validation by challenge type. The binary builds a `CombinedValidator` from its `[challenges]` config (`acme2certifier/src/server/validator.rs`).
+First-party `a2c_api::ChallengeValidator` implementations, one per ACME challenge type, each behind a cargo feature named after it: `Http01Validator` (`http-01`, RFC 8555 Section 8.3, also for `ip` identifiers per RFC 8738) and `Dns01Validator` (`dns-01`, Section 8.4). `CombinedValidator` bundles whichever validators are configured, offers types in a fixed order (`http-01` before `dns-01`) and dispatches each validation by challenge type. The binary builds a `CombinedValidator` from its `[challenges]` config (`a2c/src/server/validator.rs`).
 
 ## Key Files
 | File | Description |

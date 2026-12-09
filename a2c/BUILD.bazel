@@ -1,4 +1,4 @@
-load("@crates//acme2certifier:data.bzl", "aliases", "all_crate_deps")
+load("@crates//a2c:data.bzl", "aliases", "all_crate_deps")
 load("@rules_rs//rs:rust_binary.bzl", "rust_binary")
 load("@rules_rs//rs:rust_library.bzl", "rust_library")
 load("@rules_rs//rs:rust_test.bzl", "rust_test")
@@ -16,13 +16,13 @@ rust_library(
     ),
     aliases = aliases(),
     crate_features = FEATURES,
-    crate_name = "acme2certifier",
+    crate_name = "a2c",
     visibility = ["//visibility:public"],
     deps = all_crate_deps(normal = True),
 )
 
 rust_binary(
-    name = "acme2certifier",
+    name = "a2c",
     srcs = ["src/main.rs"],
     aliases = aliases(),
     crate_features = FEATURES,
@@ -77,9 +77,9 @@ rust_test(
     aliases = aliases(),
     crate_features = FEATURES,
     crate_root = "tests/process.rs",
-    data = [":acme2certifier"],
+    data = [":a2c"],
     rustc_env = {
-        "CARGO_BIN_EXE_acme2certifier": "$(rootpath :acme2certifier)",
+        "CARGO_BIN_EXE_a2c": "$(rootpath :a2c)",
     },
     deps = [":lib"] + all_crate_deps(
         normal = True,

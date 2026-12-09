@@ -26,7 +26,7 @@ The configuration file model. It parses the TOML text into a `toml::Table`, appl
 - `ConfigError::Invalid.key` is `&'static str`: use the dotted path as written in the file.
 
 ### Testing Requirements
-- `cargo test -p acme2certifier --lib config::` or `bazel test //acme2certifier:unit_test`.
+- `cargo test -p a2c --lib config::` or `bazel test //a2c:unit_test`.
 - When adding a field, set it in `full()` (to a non-default value) so `keys_match_the_dto` checks its `env::KEYS` entry and `Kind`. Use `with(section, line)` or `parse_with(MINIMAL, &[("A2C_…", …)])` for single-key cases.
 - Assert error text through `chain(&error)`, which matches what the binary prints.
 

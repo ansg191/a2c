@@ -19,7 +19,7 @@ Makes the `libsqlite3-sys` crate (pulled in by `rusqlite`/`toasty` for `a2c-stor
 - The BCR module is compiled without the build script's options (column metadata, FTS5, RTREE, ...). Code that calls a function those options enable will build under Cargo but fail to link under Bazel. See the comment above the annotation in `MODULE.bazel`.
 
 ### Testing Requirements
-- `bazel test //a2c-store-toasty/... //acme2certifier/...` exercises the SQLite link.
+- `bazel test //a2c-store-toasty/... //a2c/...` exercises the SQLite link.
 
 ## Dependencies
 

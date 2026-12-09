@@ -1,8 +1,8 @@
-//! The acme2certifier server: an RFC 8555 ACME server that issues
+//! The a2c server: an RFC 8555 ACME server that issues
 //! certificates from a configured CA.
 
 #[cfg(not(any(feature = "sqlite", feature = "postgresql")))]
-compile_error!("acme2certifier needs a database: enable the `sqlite` or `postgresql` feature");
+compile_error!("a2c needs a database: enable the `sqlite` or `postgresql` feature");
 
 mod config;
 mod env;

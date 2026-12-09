@@ -15,10 +15,10 @@ use std::{
     time::{Duration, Instant},
 };
 
-use acme2certifier::HOUSEKEEPING_DONE;
+use a2c::HOUSEKEEPING_DONE;
 use support::{client::Client, flow::ChallengeServer};
 
-const BINARY: &str = env!("CARGO_BIN_EXE_acme2certifier");
+const BINARY: &str = env!("CARGO_BIN_EXE_a2c");
 const DEADLINE: Duration = Duration::from_secs(10);
 const BASE: &str = "http://acme.test";
 

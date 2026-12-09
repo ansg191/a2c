@@ -1,4 +1,4 @@
-# acme2certifier
+# a2c
 
 **Parent context:** `../AGENTS.md`
 **Generated:** 2026-12-08 · **Updated:** 2026-12-08
@@ -9,8 +9,8 @@ The server binary, plus a library crate of the same name that the binary and the
 ## Key Files
 | File | Description |
 |------|-------------|
-| `Cargo.toml` | Package with a lib and a `[[bin]] acme2certifier` (`src/main.rs`). Features `sqlite` and `postgresql` (both default) forward to `a2c-store-toasty`, which is pulled in with `default-features = false` |
-| `BUILD.bazel` | Targets `:lib` (crate name `acme2certifier`, every `src/**/*.rs` except `main.rs`), binary `:acme2certifier`, tests `:unit_test`, `:smoke_test`, `:flow_test`, `:process_test`. `FEATURES = ["postgresql", "sqlite"]` is hard-coded and applied to every target |
+| `Cargo.toml` | Package with a lib and a `[[bin]] a2c` (`src/main.rs`). Features `sqlite` and `postgresql` (both default) forward to `a2c-store-toasty`, which is pulled in with `default-features = false` |
+| `BUILD.bazel` | Targets `:lib` (crate name `a2c`, every `src/**/*.rs` except `main.rs`), binary `:a2c`, tests `:unit_test`, `:smoke_test`, `:flow_test`, `:process_test`. `FEATURES = ["postgresql", "sqlite"]` is hard-coded and applied to every target |
 | `config.example.toml` | The documented config file. It is also a test fixture: `src/config/tests.rs` reads it with `include_str!` and asserts its values. Bazel's `:unit_test` lists it in `compile_data` |
 
 ## Subdirectories
@@ -59,8 +59,8 @@ The server binary, plus a library crate of the same name that the binary and the
 **Secrets**: database errors are wrapped in `Redacted`, which removes the URL's password from `Display`/`Debug`. `ConfigError` for a bad `database.url` deliberately does not echo the URL. Keep both properties when adding errors.
 
 ### Testing Requirements
-- Cargo: `cargo test -p acme2certifier` (all targets), or one: `--lib`, `--test smoke`, `--test flow`, `--test process`.
-- Bazel: `bazel test //acme2certifier:all`, or `//acme2certifier:unit_test`, `:smoke_test`, `:flow_test`, `:process_test` (size `medium`; it runs the `:acme2certifier` binary through `data` and gets the binary path via `rustc_env` `CARGO_BIN_EXE_acme2certifier`).
+- Cargo: `cargo test -p a2c` (all targets), or one: `--lib`, `--test smoke`, `--test flow`, `--test process`.
+- Bazel: `bazel test //a2c:all`, or `//a2c:unit_test`, `:smoke_test`, `:flow_test`, `:process_test` (size `medium`; it runs the `:a2c` binary through `data` and gets the binary path via `rustc_env` `CARGO_BIN_EXE_a2c`).
 - Tests use SQLite in a temp dir, loopback sockets and http-01 only. They need no database server and no external network, which matters because the Bazel preset disallows network by default.
 - `config.example.toml` must always parse. Editing it can break `example_config_parses` under both Cargo and Bazel.
 - Adding a test file under `tests/`: also add a `rust_test` in `BUILD.bazel` with `srcs = ["tests/<name>.rs"] + SUPPORT` and `crate_root`.

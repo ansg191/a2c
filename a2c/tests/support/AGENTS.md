@@ -23,7 +23,7 @@ Helpers shared by the integration test crates (`smoke.rs`, `flow.rs`, `process.r
 - Everything here is compiled into each test crate. Helpers unused by a crate are fine (the `dead_code` allow is on the `mod support;` line in each crate root).
 
 ### Testing Requirements
-- No tests of its own; it runs as part of `//acme2certifier:smoke_test`, `:flow_test`, `:process_test` (Bazel `SUPPORT = glob(["tests/support/**/*.rs"])`, so new files here are picked up automatically).
+- No tests of its own; it runs as part of `//a2c:smoke_test`, `:flow_test`, `:process_test` (Bazel `SUPPORT = glob(["tests/support/**/*.rs"])`, so new files here are picked up automatically).
 
 ### Common Patterns
 - Panicking helpers use `#[track_caller]` (`Reply::header`, `Reply::json`) and include the response body in their panic message.
@@ -31,7 +31,7 @@ Helpers shared by the integration test crates (`smoke.rs`, `flow.rs`, `process.r
 ## Dependencies
 
 ### Internal
-- `acme2certifier` (`Server`, `ServerConfig`), `a2c-proto` (`Base64Url`, `Jwk`, `ProtectedHeader`, `SignatureAlgorithm`), `a2c-ca-local::pki_types`.
+- `a2c` (`Server`, `ServerConfig`), `a2c-proto` (`Base64Url`, `Jwk`, `ProtectedHeader`, `SignatureAlgorithm`), `a2c-ca-local::pki_types`.
 
 ### External
 - `reqwest`, `aws-lc-rs`, `rcgen`, `x509-parser`, `serde_json`, `axum`, `tokio`, `tokio-util`, `rustls`.

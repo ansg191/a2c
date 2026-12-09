@@ -4,7 +4,7 @@
 **Generated:** 2026-12-08 · **Updated:** 2026-12-08
 
 ## Purpose
-A `CaHandler` (`LocalCa`) that signs certificates in-process with a CA certificate and private key held in memory, using rcgen on its `aws_lc_rs` backend. Certificates are built from the order, not copied from the CSR: the CSR supplies only its public key. It is the `[ca] type = "local"` backend of the binary (`acme2certifier/src/server/ca.rs`), and the CA used by `a2c-axum`'s HTTP test. Revocation is accepted and not tracked here: the local CA keeps no CRL or OCSP state, and the server core records revocations.
+A `CaHandler` (`LocalCa`) that signs certificates in-process with a CA certificate and private key held in memory, using rcgen on its `aws_lc_rs` backend. Certificates are built from the order, not copied from the CSR: the CSR supplies only its public key. It is the `[ca] type = "local"` backend of the binary (`a2c/src/server/ca.rs`), and the CA used by `a2c-axum`'s HTTP test. Revocation is accepted and not tracked here: the local CA keeps no CRL or OCSP state, and the server core records revocations.
 
 ## Key Files
 | File | Description |

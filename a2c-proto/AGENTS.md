@@ -48,7 +48,7 @@ The ACME wire types: the JSON objects a client and server exchange (RFC 8555, pl
 ## Dependencies
 
 ### Internal
-None. Depended on directly by every other workspace crate (`a2c-api`, `a2c-service`, `a2c-axum`, `a2c-challenge`, `a2c-ca-local`, `a2c-store-toasty`, `acme2certifier`).
+None. Depended on directly by every other workspace crate (`a2c-api`, `a2c-service`, `a2c-axum`, `a2c-challenge`, `a2c-ca-local`, `a2c-store-toasty`, `a2c`).
 
 ### External
 - `serde`, `serde_json` - (de)serialization; `serde_json` also decodes JWS parts and escapes `crv` in `Jwk::thumbprint_input`

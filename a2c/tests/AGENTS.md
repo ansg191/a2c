@@ -11,7 +11,7 @@ Integration tests of the server over real TCP. Each file is a separate test crat
 |------|-------------|
 | `smoke.rs` | In-process `Server`: `directory_and_nonce`, `nested_under_base_path` (API only under `/acme2`, 404 at root), `migrates_once` (`migrations_applied() > 0`, then `0`), `bad_ca_files` (`StartError` variants for missing / non-PEM / empty chain / non-CA / key mismatch), `shuts_down_on_cancel` |
 | `flow.rs` | `full_acme_flow`: in-process server, full account → order → http-01 → finalize → download flow via `support::flow::full_flow` |
-| `process.rs` | `#![cfg(unix)]`. Runs the built binary (`env!("CARGO_BIN_EXE_acme2certifier")`) as a child process: `missing_config_fails`, `malformed_toml_fails`, `unknown_key_fails`, `sigterm_exits_zero`, `sigint_exits_zero`, `housekeeping_runs_on_interval` (200ms interval, waits for 2 `HOUSEKEEPING_DONE` lines), `binary_full_flow` |
+| `process.rs` | `#![cfg(unix)]`. Runs the built binary (`env!("CARGO_BIN_EXE_a2c")`) as a child process: `missing_config_fails`, `malformed_toml_fails`, `unknown_key_fails`, `sigterm_exits_zero`, `sigint_exits_zero`, `housekeeping_runs_on_interval` (200ms interval, waits for 2 `HOUSEKEEPING_DONE` lines), `binary_full_flow` |
 
 ## Subdirectories
 | Directory | Purpose |
@@ -29,8 +29,8 @@ Integration tests of the server over real TCP. Each file is a separate test crat
 - The client `drop`s before SIGTERM in `binary_full_flow`, and `support::client` disables connection pooling, so no idle keep-alive connection delays graceful shutdown.
 
 ### Testing Requirements
-- Cargo: `cargo test -p acme2certifier --test smoke` / `--test flow` / `--test process`.
-- Bazel: `bazel test //acme2certifier:smoke_test`, `:flow_test`, `:process_test`. `process_test` is size `medium` and depends on `:acme2certifier` through `data` plus `rustc_env` `CARGO_BIN_EXE_acme2certifier = $(rootpath :acme2certifier)`.
+- Cargo: `cargo test -p a2c --test smoke` / `--test flow` / `--test process`.
+- Bazel: `bazel test //a2c:smoke_test`, `:flow_test`, `:process_test`. `process_test` is size `medium` and depends on `:a2c` through `data` plus `rustc_env` `CARGO_BIN_EXE_a2c = $(rootpath :a2c)`.
 - No external services: SQLite in a temp dir, dns-01 disabled, http-01 validated against a loopback `ChallengeServer` on a random port (`[challenges.http01] port = …`), identifier `127.0.0.1` (IP, so http-01 is the only challenge offered).
 
 ### Common Patterns
@@ -39,7 +39,7 @@ Integration tests of the server over real TCP. Each file is a separate test crat
 ## Dependencies
 
 ### Internal
-- `acme2certifier` (lib API and `HOUSEKEEPING_DONE`), `a2c-ca-local::BuildError`, `a2c-proto` (via support).
+- `a2c` (lib API and `HOUSEKEEPING_DONE`), `a2c-ca-local::BuildError`, `a2c-proto` (via support).
 
 ### External
 - `tokio`, `tokio-util`, `reqwest`, `rcgen`.

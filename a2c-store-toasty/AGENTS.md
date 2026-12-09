@@ -28,7 +28,7 @@ The `a2c_api::Store` implementation on the Toasty ORM (`toasty` 0.12). One type,
 - Two ways to create tables, and they do not mix:
   - `migrate()` applies the shipped migrations (recorded in `__toasty_migrations`) and returns how many it applied. It refuses with `unsupported_feature` a `Db` with a table name prefix (detected by table names not in `migrations::TABLES`) or a driver with no migration set.
   - `push_schema()` creates the current tables, honors a prefix, but records nothing, so those tables can never be migrated later; `migrate()` on them fails because the first migration finds the tables there.
-  The server binary (`acme2certifier/src/server/mod.rs`) calls `migrate()`.
+  The server binary (`a2c/src/server/mod.rs`) calls `migrate()`.
 - **Any change to a `#[derive(toasty::Model)]` or `toasty::Embed` type in `src/row/` changes the schema** and needs a new migration for all five databases: run `./generate-migrations.sh <name>` and commit what it writes. Never edit or delete an existing migration. Full procedure in `migrations/AGENTS.md`.
 - One table layout for every feature combination: JSON payloads (`Json<T>`) are always declared `#[column(type = text)]`, so builds with different features can share a database. Keep it that way for new JSON columns.
 - Timestamps are stored as `Instant { seconds, nanos }` (two integer columns, `<field>_seconds`/`<field>_nanos`) because native timestamp columns round to microseconds on PostgreSQL/MySQL. Compare them with the `at_or_before!` macro, never as one value.

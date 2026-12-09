@@ -6,8 +6,8 @@ mod support;
 
 use std::time::Duration;
 
+use a2c::{Server, ServerConfig, StartError};
 use a2c_ca_local::BuildError;
-use acme2certifier::{Server, ServerConfig, StartError};
 use rcgen::{CertificateParams, KeyPair};
 use reqwest::StatusCode;
 use support::client::Client;

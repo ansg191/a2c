@@ -4,7 +4,7 @@
 **Generated:** 2026-12-08 · **Updated:** 2026-12-08
 
 ## Purpose
-Sources of the `acme2certifier` library (everything except `main.rs`, Bazel target `:lib`) and of the binary (`main.rs`, target `:acme2certifier`). The binary is a thin shell: it parses CLI args, sets up logging and signals, and calls the library's `ServerConfig::load`, `Server::start` and `Server::serve`.
+Sources of the `a2c` library (everything except `main.rs`, Bazel target `:lib`) and of the binary (`main.rs`, target `:a2c`). The binary is a thin shell: it parses CLI args, sets up logging and signals, and calls the library's `ServerConfig::load`, `Server::start` and `Server::serve`.
 
 ## Key Files
 | File | Description |
@@ -32,7 +32,7 @@ Sources of the `acme2certifier` library (everything except `main.rs`, Bazel targ
 - In `main.rs`, `ServerConfig::load` must run before the runtime exists (blocking `std::fs`), and the rustls provider must be installed before anything touches TLS.
 
 ### Testing Requirements
-- Unit tests live in `env.rs`, `housekeeping.rs`, `config/tests.rs` and `server/redacted.rs`. Run them with `cargo test -p acme2certifier --lib` or `bazel test //acme2certifier:unit_test`.
+- Unit tests live in `env.rs`, `housekeeping.rs`, `config/tests.rs` and `server/redacted.rs`. Run them with `cargo test -p a2c --lib` or `bazel test //a2c:unit_test`.
 - `main.rs` is covered only by `tests/process.rs` (unix only).
 
 ### Common Patterns

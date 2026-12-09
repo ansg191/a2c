@@ -1,9 +1,9 @@
-# acme2certifier
+# a2c
 
 **Generated:** 2026-12-08 · **Updated:** 2026-12-08
 
 ## Purpose
-An RFC 8555 ACME server written in Rust (plus RFC 8737, 8738 IP identifiers, 8823, and 9773 renewal information). It is a Cargo workspace of small `a2c-*` library crates and one server binary, `acme2certifier`. The design separates the protocol flows from every backend: `a2c-service` implements ACME against three traits defined in `a2c-api` (`Store`, `CaHandler`, `ChallengeValidator`), and the other crates provide implementations, an HTTP front end, and the binary that wires them together from a TOML config. The repo builds with both Cargo and Bazel (`rules_rs`).
+An RFC 8555 ACME server written in Rust (plus RFC 8737, 8738 IP identifiers, 8823, and 9773 renewal information). It is a Cargo workspace of small `a2c-*` library crates and one server binary, `a2c`. The design separates the protocol flows from every backend: `a2c-service` implements ACME against three traits defined in `a2c-api` (`Store`, `CaHandler`, `ChallengeValidator`), and the other crates provide implementations, an HTTP front end, and the binary that wires them together from a TOML config. The repo builds with both Cargo and Bazel (`rules_rs`).
 
 ## Key Files
 | File | Description |
@@ -29,7 +29,7 @@ An RFC 8555 ACME server written in Rust (plus RFC 8737, 8738 IP identifiers, 882
 | `a2c-challenge/` | `http-01` and `dns-01` `ChallengeValidator`s behind cargo features (see `a2c-challenge/AGENTS.md`) |
 | `a2c-ca-local/` | `CaHandler` that signs in-process with a CA certificate and key it is given (the binary loads them from PEM files) (see `a2c-ca-local/AGENTS.md`) |
 | `a2c-store-toasty/` | `Store` on the Toasty ORM: SQLite, PostgreSQL, MySQL, MariaDB, Turso (see `a2c-store-toasty/AGENTS.md`) |
-| `acme2certifier/` | The server binary: config + `A2C_` env overrides, wiring, housekeeping, graceful shutdown. Serves plain HTTP (TLS ends at a reverse proxy) and supports only SQLite and PostgreSQL databases (see `acme2certifier/AGENTS.md`) |
+| `a2c/` | The server binary: config + `A2C_` env overrides, wiring, housekeeping, graceful shutdown. Serves plain HTTP (TLS ends at a reverse proxy) and supports only SQLite and PostgreSQL databases (see `a2c/AGENTS.md`) |
 | `third_party/` | Bazel-only patches for external crates (see `third_party/AGENTS.md`) |
 | `tools/` | Bazel flag presets (see `tools/AGENTS.md`) |
 
@@ -41,7 +41,7 @@ a2c-proto
        ├─ a2c-challenge
        ├─ a2c-ca-local
        └─ a2c-store-toasty
-                 └─ acme2certifier (uses all of the above)
+                 └─ a2c (uses all of the above)
 ```
 
 ## For AI Agents

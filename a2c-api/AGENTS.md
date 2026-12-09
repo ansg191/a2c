@@ -53,7 +53,7 @@ The extension points of the ACME server. `a2c-service` implements the ACME flows
 
 ### Internal
 - `a2c-proto` - wire types used in the model and trait signatures
-- Implemented by `a2c-store-toasty`, `a2c-ca-local`, `a2c-challenge`; consumed by `a2c-service`, `a2c-axum`, `acme2certifier`
+- Implemented by `a2c-store-toasty`, `a2c-ca-local`, `a2c-challenge`; consumed by `a2c-service`, `a2c-axum`, `a2c`
 
 ### External
 - `thiserror` - `StoreError`, `CaError`

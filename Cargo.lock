@@ -3,6 +3,35 @@
 version = 4
 
 [[package]]
+name = "a2c"
+version = "0.1.0"
+dependencies = [
+ "a2c-api",
+ "a2c-axum",
+ "a2c-ca-local",
+ "a2c-challenge",
+ "a2c-proto",
+ "a2c-service",
+ "a2c-store-toasty",
+ "aws-lc-rs",
+ "axum",
+ "clap",
+ "humantime-serde",
+ "rcgen",
+ "reqwest",
+ "rustls",
+ "serde",
+ "serde_json",
+ "thiserror",
+ "tokio",
+ "tokio-util",
+ "toml",
+ "tracing",
+ "tracing-subscriber",
+ "x509-parser",
+]
+
+[[package]]
 name = "a2c-api"
 version = "0.1.0"
 dependencies = [
@@ -96,35 +125,6 @@ dependencies = [
  "thiserror",
  "toasty",
  "tokio",
-]
-
-[[package]]
-name = "acme2certifier"
-version = "0.1.0"
-dependencies = [
- "a2c-api",
- "a2c-axum",
- "a2c-ca-local",
- "a2c-challenge",
- "a2c-proto",
- "a2c-service",
- "a2c-store-toasty",
- "aws-lc-rs",
- "axum",
- "clap",
- "humantime-serde",
- "rcgen",
- "reqwest",
- "rustls",
- "serde",
- "serde_json",
- "thiserror",
- "tokio",
- "tokio-util",
- "toml",
- "tracing",
- "tracing-subscriber",
- "x509-parser",
 ]
 
 [[package]]

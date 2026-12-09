@@ -12,7 +12,7 @@ use std::{
     time::{SystemTime, UNIX_EPOCH},
 };
 
-use acme2certifier::{Server, ServerConfig};
+use a2c::{Server, ServerConfig};
 use rcgen::{
     BasicConstraints, CertificateParams, DistinguishedName, DnType, IsCa, KeyPair, KeyUsagePurpose,
 };
@@ -27,7 +27,7 @@ pub fn temp_dir() -> PathBuf {
         .unwrap()
         .subsec_nanos();
     let dir = std::env::temp_dir().join(format!(
-        "acme2certifier-test-{}-{nanos}-{}",
+        "a2c-test-{}-{nanos}-{}",
         std::process::id(),
         COUNTER.fetch_add(1, Ordering::Relaxed),
     ));
@@ -47,7 +47,7 @@ pub fn generate_ca(dir: &Path) -> Ca {
     let key = KeyPair::generate().unwrap();
     let mut params = CertificateParams::default();
     let mut name = DistinguishedName::new();
-    name.push(DnType::CommonName, "acme2certifier test CA");
+    name.push(DnType::CommonName, "a2c test CA");
     params.distinguished_name = name;
     params.is_ca = IsCa::Ca(BasicConstraints::Unconstrained);
     params.key_usages = vec![KeyUsagePurpose::KeyCertSign, KeyUsagePurpose::CrlSign];

@@ -1,5 +1,5 @@
 [package]
-name = "acme2certifier"
+name = "a2c"
 version = "0.1.0"
 edition = "2024"
 
@@ -9,7 +9,7 @@ postgresql = ["a2c-store-toasty/postgresql"]
 sqlite = ["a2c-store-toasty/sqlite"]
 
 [[bin]]
-name = "acme2certifier"
+name = "a2c"
 path = "src/main.rs"
 doc = false
 
