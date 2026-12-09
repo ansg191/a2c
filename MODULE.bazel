@@ -9,6 +9,8 @@ bazel_dep(name = "rules_rs", version = "0.2.6")
 bazel_dep(name = "aws-lc", version = "5.1.0.bcr.3")
 bazel_dep(name = "sqlite3", version = "3.54.1")
 
+bazel_dep(name = "bazelrc-preset.bzl", version = "1.10.0", dev_dependency = True)
+
 toolchains = use_extension("@rules_rs//rs/toolchains:module_extension.bzl", "toolchains")
 toolchains.toolchain(
     edition = "2024",
