@@ -1,0 +1,73 @@
+# acme2certifier configuration.
+#
+# Every key below can be overridden from the environment: prefix A2C_,
+# nesting separator "__", case-insensitive. Examples:
+#   A2C_LISTEN=0.0.0.0:8080
+#   A2C_DATABASE__URL=postgres://acme@db/acme
+#   A2C_SERVICE__BASE_URL=https://acme.example.com
+#   A2C_CHALLENGES__HTTP01__PORT=5002
+#   A2C_CHALLENGES__DNS01__ENABLED=false
+#   A2C_CHALLENGES__DNS01__NAME_SERVERS='["192.0.2.53:53"]'
+#   A2C_SERVICE__CAA_IDENTITIES='["example.com"]'
+# How an env value is read depends on the key: strings and durations are
+# taken verbatim, numbers and booleans are parsed, and lists are written
+# as TOML arrays. A2C_ variables that match no key here are ignored with a
+# warning.
+#
+# Durations are humantime strings: "5s", "10m", "1h", "7d".
+#
+# On shutdown, challenge validations still running are dropped: their
+# challenges stay "processing" until the authorization expires.
+
+# Address the plain-HTTP listener binds to. TLS terminates at a reverse
+# proxy in front of it. Default: "127.0.0.1:8080".
+listen = "127.0.0.1:8080"
+
+# How often expired nonces/authorizations/orders are cleaned up and pending
+# issuances re-polled. Default: "1h".
+housekeeping_interval = "1h"
+
+[service]
+# Required. The public URL clients reach the server at, byte-exact, without
+# a trailing slash. If it has a path, the API is served under that path.
+base_url = "https://acme.example.com"
+# Optional; the defaults shown are a2c_service::Config::new's.
+nonce_lifetime = "1h"
+order_lifetime = "7d"
+authorization_lifetime = "7d"
+retry_after = "5s"
+renewal_info_retry_after = "6h"
+# Optional directory metadata.
+# terms_of_service = "https://acme.example.com/terms"
+# website = "https://example.com"
+# caa_identities = ["example.com"]
+
+[database]
+# Required. The scheme picks the backend: "sqlite:<path>" or
+# "postgres://..." / "postgresql://...".
+url = "sqlite:/var/lib/acme2certifier/acme.db"
+
+[ca]
+# Required. Which CA signs certificates. Only "local" (a2c-ca-local: signs
+# with a CA key on disk) exists today; the keys below are the local ones.
+type = "local"
+# Required. PEM file with the CA certificate first, then its intermediates.
+certificate = "/etc/acme2certifier/ca-chain.pem"
+# Required. PEM file with the CA certificate's private key (PKCS#8, PKCS#1
+# or SEC1).
+key = "/etc/acme2certifier/ca-key.pem"
+# Optional; the defaults are a2c-ca-local's.
+validity = "90d"
+backdate = "1h"
+
+[challenges.http01]
+enabled = true
+# RFC 8555 requires 80; anything else is for test setups.
+port = 80
+timeout = "10s"
+
+[challenges.dns01]
+enabled = true
+# Optional. Recursive resolvers to ask instead of the system's.
+# name_servers = ["192.0.2.53:53"]
+timeout = "10s"

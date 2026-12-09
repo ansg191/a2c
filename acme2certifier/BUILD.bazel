@@ -1,0 +1,88 @@
+load("@crates//acme2certifier:data.bzl", "aliases", "all_crate_deps")
+load("@rules_rs//rs:rust_binary.bzl", "rust_binary")
+load("@rules_rs//rs:rust_library.bzl", "rust_library")
+load("@rules_rs//rs:rust_test.bzl", "rust_test")
+
+FEATURES = [
+    "postgresql",
+    "sqlite",
+]
+
+rust_library(
+    name = "lib",
+    srcs = glob(
+        ["src/**/*.rs"],
+        exclude = ["src/main.rs"],
+    ),
+    aliases = aliases(),
+    crate_features = FEATURES,
+    crate_name = "acme2certifier",
+    visibility = ["//visibility:public"],
+    deps = all_crate_deps(normal = True),
+)
+
+rust_binary(
+    name = "acme2certifier",
+    srcs = ["src/main.rs"],
+    aliases = aliases(),
+    crate_features = FEATURES,
+    visibility = ["//visibility:public"],
+    deps = [":lib"] + all_crate_deps(normal = True),
+)
+
+rust_test(
+    name = "unit_test",
+    size = "small",
+    aliases = aliases(),
+    # Read by the configuration tests through include_str!.
+    compile_data = ["config.example.toml"],
+    crate = ":lib",
+    crate_features = FEATURES,
+    deps = all_crate_deps(normal_dev = True),
+)
+
+SUPPORT = glob(["tests/support/**/*.rs"])
+
+rust_test(
+    name = "smoke_test",
+    size = "small",
+    srcs = ["tests/smoke.rs"] + SUPPORT,
+    aliases = aliases(),
+    crate_features = FEATURES,
+    crate_root = "tests/smoke.rs",
+    deps = [":lib"] + all_crate_deps(
+        normal = True,
+        normal_dev = True,
+    ),
+)
+
+rust_test(
+    name = "flow_test",
+    size = "small",
+    srcs = ["tests/flow.rs"] + SUPPORT,
+    aliases = aliases(),
+    crate_features = FEATURES,
+    crate_root = "tests/flow.rs",
+    deps = [":lib"] + all_crate_deps(
+        normal = True,
+        normal_dev = True,
+    ),
+)
+
+rust_test(
+    name = "process_test",
+    # Starts the binary once per test.
+    size = "medium",
+    srcs = ["tests/process.rs"] + SUPPORT,
+    aliases = aliases(),
+    crate_features = FEATURES,
+    crate_root = "tests/process.rs",
+    data = [":acme2certifier"],
+    rustc_env = {
+        "CARGO_BIN_EXE_acme2certifier": "$(rootpath :acme2certifier)",
+    },
+    deps = [":lib"] + all_crate_deps(
+        normal = True,
+        normal_dev = True,
+    ),
+)
