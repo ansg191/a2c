@@ -39,13 +39,8 @@
 //! # JSON columns
 //!
 //! What the store never looks into, such as an account's key, is kept as
-//! JSON. The column holding it is of the database's `json` type if every
-//! enabled database has one, which SQLite and Turso do not: with the `sqlite`
-//! or `turso` feature enabled it is plain text, on every database.
-//!
-//! The two layouts do not read each other's tables, so settle on the features
-//! before creating a database. For `json` columns that means turning the
-//! default features off.
+//! JSON in a plain text column, on every database, so the layout of the
+//! tables does not depend on the enabled features.
 //!
 //! [Toasty]: https://github.com/tokio-rs/toasty
 //! [Tokio]: https://tokio.rs
