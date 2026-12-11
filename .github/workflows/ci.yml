@@ -115,7 +115,7 @@ jobs:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GHCR_USER: ${{ github.actor }}
         run: echo "$GHCR_TOKEN" | docker login ghcr.io --username "$GHCR_USER" --password-stdin
-      - run: bazel run --stamp //docker:push_main
+      - run: bazel run --config=release //docker:push_main
       - name: Log out of ghcr.io
         if: always()
         run: docker logout ghcr.io

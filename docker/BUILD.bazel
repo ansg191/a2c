@@ -182,7 +182,8 @@ esac
 # Both push the index, and only from a clean tree (:clean_tree). Tags are
 # always stamped from tools/workspace_status.sh (stamp = "force"), even without
 # --stamp; the image's own created/revision/version annotations still need
-# --stamp.
+# --stamp. Run them with --config=release (see .bazelrc), which adds --stamp
+# and -c opt.
 image_push(
     name = "push_main",
     image = ":image_index",

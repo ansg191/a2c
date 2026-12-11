@@ -22,6 +22,11 @@ common --remote_timeout=10m
 # `bazel run --stamp //docker:push_release`).
 common --workspace_status_command=tools/workspace_status.sh
 
+# For pushing the container image: an optimized binary and the stamped
+# annotations, e.g. `bazel run --config=release //docker:push_release`.
+common:release --stamp
+common:release --compilation_mode=opt
+
 ########################
 # User preferences
 # Load any settings & overrides specific to the current user from `user.bazelrc`.
