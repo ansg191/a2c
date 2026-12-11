@@ -18,6 +18,11 @@ platform(
     parents = ["@rules_rs//rs/platforms:aarch64-unknown-linux-musl"],
 )
 
+platform(
+    name = "linux_riscv64",
+    parents = ["@rules_rs//rs/platforms:riscv64gc-unknown-linux-musl"],
+)
+
 # The host CPU, but Linux: what the local Docker daemon (OrbStack's Linux VM)
 # runs. The musl constraints match the rules_rs platforms above.
 platform(

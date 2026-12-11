@@ -24,14 +24,19 @@ bazel_dep(name = "rules_img", version = "0.3.28")
 # fails to load on Bazel 9 (rule() lost incompatible_use_toolchain_transition).
 bazel_dep(name = "aspect_bazel_lib", version = "2.22.5")
 
-# Not on the BCR past 0.9.4. The patch is bazel-contrib/rules_distroless#259
-# (unmerged), rebased onto v0.11.2: apt.install ignores include_transitive
-# without it.
+# Not on the BCR past 0.9.4. include_transitive.patch is
+# bazel-contrib/rules_distroless#259 (unmerged), rebased onto v0.11.2:
+# apt.install ignores include_transitive without it. riscv64.patch maps the
+# Debian riscv64 architecture to @platforms//cpu:riscv64, which the generated
+# repos otherwise fail to load on.
 git_override(
     module_name = "rules_distroless",
     commit = "cdd138b5931e0919b01ddab5a8957885885c40ce",  # v0.11.2
     patch_strip = 1,
-    patches = ["//third_party/rules_distroless:include_transitive.patch"],
+    patches = [
+        "//third_party/rules_distroless:include_transitive.patch",
+        "//third_party/rules_distroless:riscv64.patch",
+    ],
     remote = "https://github.com/bazel-contrib/rules_distroless.git",
 )
 
@@ -67,6 +72,8 @@ crate.from_cargo(
         "aarch64-pc-windows-msvc",
         "aarch64-unknown-linux-gnu",
         "aarch64-unknown-linux-musl",
+        "riscv64gc-unknown-linux-gnu",
+        "riscv64gc-unknown-linux-musl",
         "x86_64-apple-darwin",
         "x86_64-pc-windows-msvc",
         "x86_64-unknown-linux-gnu",
@@ -147,6 +154,7 @@ apt.sources_list(
     architectures = [
         "amd64",
         "arm64",
+        "riscv64",
     ],
     components = ["main"],
     # Checked with gpgv (or sqv) from PATH; the .asc keys also need gpg.
@@ -169,6 +177,7 @@ apt.sources_list(
     architectures = [
         "amd64",
         "arm64",
+        "riscv64",
     ],
     components = ["main"],
     gpg_keys = [

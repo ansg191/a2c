@@ -317,10 +317,30 @@
   },
   "selectedYankedVersions": {},
   "moduleExtensions": {
+    "@@pybind11_bazel+//:internal_configure.bzl%internal_configure_extension": {
+      "general": {
+        "bzlTransitiveDigest": "huszNdgB/J9vMDiUhQ/wG+suJtjCjfT834lbO5XrqR0=",
+        "usagesDigest": "tVQNvLoXMWAbiK39am3yovKGpwINdftfn7RpDyN+JZc=",
+        "recordedInputs": [
+          "REPO_MAPPING:pybind11_bazel+,bazel_tools bazel_tools"
+        ],
+        "generatedRepoSpecs": {
+          "pybind11": {
+            "repoRuleId": "@@bazel_tools//tools/build_defs/repo:http.bzl%http_archive",
+            "attributes": {
+              "build_file": "@@pybind11_bazel+//:pybind11-BUILD.bazel",
+              "strip_prefix": "pybind11-2.13.6",
+              "url": "https://github.com/pybind/pybind11/archive/refs/tags/v2.13.6.tar.gz",
+              "integrity": "sha256-4Iy4f0dz2pf6e18DXeh2OrxlbYfVdz5i9toFh9Hw7CA="
+            }
+          }
+        }
+      }
+    },
     "@@rules_distroless+//apt:extensions.bzl%apt": {
       "general": {
-        "bzlTransitiveDigest": "2cW8GmIy22j+t5aRN7j+0EhrYM9fKRlB7vmQA3vzljc=",
-        "usagesDigest": "Cxd/Gs0afIbbHjmsXKjTaHcUwah61XLeYVbn6bj97lc=",
+        "bzlTransitiveDigest": "xcu7C8+8PtjS70oFDNxHNc5fK99k4Z8wlIi2psrkWfs=",
+        "usagesDigest": "rzyheTnUWepGkWurpmUlqzmJ0s7XI4q0dJSTav/Xr/c=",
         "recordedInputs": [
           "REPO_MAPPING:rules_distroless+,bazel_lib bazel_lib+",
           "REPO_MAPPING:rules_distroless+,bazel_tools bazel_tools",
@@ -335,7 +355,7 @@
             "repoRuleId": "@@rules_distroless+//apt/private:translate_dependency_set.bzl%translate_dependency_set",
             "attributes": {
               "depset_name": "trixie_cacerts",
-              "lock_content": "{\n\t\"dependency_sets\": {\n\t\t\"trixie\": {\n\t\t\t\"sets\": {\n\t\t\t\t\"amd64\": {\n\t\t\t\t\t\"/trixie-updates/tzdata:amd64\": \"2026f-0+deb13u1\",\n\t\t\t\t\t\"/trixie/base-files:amd64\": \"13.8+deb13u8\",\n\t\t\t\t\t\"/trixie/netbase:amd64\": \"6.5\"\n\t\t\t\t},\n\t\t\t\t\"arm64\": {\n\t\t\t\t\t\"/trixie-updates/tzdata:arm64\": \"2026f-0+deb13u1\",\n\t\t\t\t\t\"/trixie/base-files:arm64\": \"13.8+deb13u8\",\n\t\t\t\t\t\"/trixie/netbase:arm64\": \"6.5\"\n\t\t\t\t}\n\t\t\t}\n\t\t},\n\t\t\"trixie_cacerts\": {\n\t\t\t\"sets\": {\n\t\t\t\t\"amd64\": {\n\t\t\t\t\t\"/trixie-security/ca-certificates:amd64\": \"20250419+deb13u1\"\n\t\t\t\t},\n\t\t\t\t\"arm64\": {\n\t\t\t\t\t\"/trixie-security/ca-certificates:arm64\": \"20250419+deb13u1\"\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t},\n\t\"facts\": {\n\t\t\"trixie-security/main/amd64/Packages/https://snapshot.debian.org/archive/debian-security/20261201T000000Z\": \"sha256-uDUBtUeCqLJzFIeYxClTf92ATXVa52eCEX/rLm29yeQ=\",\n\t\t\"trixie-security/main/arm64/Packages/https://snapshot.debian.org/archive/debian-security/20261201T000000Z\": \"sha256-8O/kSUld7wg7vu14gJWVxo2dgJS5rcHYKYy9Nl5/2pA=\",\n\t\t\"trixie-updates/main/amd64/Packages/https://snapshot.debian.org/archive/debian/20261201T000000Z\": \"sha256-7qhgxd6hFoDmQpmtsnNsI2fEI1djpm8rcMphzhtRl4o=\",\n\t\t\"trixie-updates/main/arm64/Packages/https://snapshot.debian.org/archive/debian/20261201T000000Z\": \"sha256-7qhgxd6hFoDmQpmtsnNsI2fEI1djpm8rcMphzhtRl4o=\",\n\t\t\"trixie/main/amd64/Packages/https://snapshot.debian.org/archive/debian/20261201T000000Z\": \"sha256-vj19lqBA7aBQXBgIzMxn8YO7wF3/CELFD4jmw5ZVdBI=\",\n\t\t\"trixie/main/arm64/Packages/https://snapshot.debian.org/archive/debian/20261201T000000Z\": \"sha256-W5oBDmcw5AGekPy4HJKtWfBhlViQ1pG30RFjfT+NPas=\"\n\t},\n\t\"packages\": {\n\t\t\"/trixie-security/ca-certificates:amd64=20250419+deb13u1\": {\n\t\t\t\"architecture\": \"all\",\n\t\t\t\"depends_on\": [],\n\t\t\t\"filename\": \"pool/updates/main/c/ca-certificates/ca-certificates_20250419+deb13u1_all.deb\",\n\t\t\t\"name\": \"ca-certificates\",\n\t\t\t\"section\": \"misc\",\n\t\t\t\"sha256\": \"c10585ac22c7f617a73d394eea29ba71d0356f350ae973b19043d1b017f80f54\",\n\t\t\t\"size\": 160720,\n\t\t\t\"suite\": \"trixie-security\",\n\t\t\t\"urls\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian-security/20261201T000000Z/pool/updates/main/c/ca-certificates/ca-certificates_20250419+deb13u1_all.deb\"\n\t\t\t],\n\t\t\t\"version\": \"20250419+deb13u1\"\n\t\t},\n\t\t\"/trixie-security/ca-certificates:arm64=20250419+deb13u1\": {\n\t\t\t\"architecture\": \"all\",\n\t\t\t\"depends_on\": [],\n\t\t\t\"filename\": \"pool/updates/main/c/ca-certificates/ca-certificates_20250419+deb13u1_all.deb\",\n\t\t\t\"name\": \"ca-certificates\",\n\t\t\t\"section\": \"misc\",\n\t\t\t\"sha256\": \"c10585ac22c7f617a73d394eea29ba71d0356f350ae973b19043d1b017f80f54\",\n\t\t\t\"size\": 160720,\n\t\t\t\"suite\": \"trixie-security\",\n\t\t\t\"urls\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian-security/20261201T000000Z/pool/updates/main/c/ca-certificates/ca-certificates_20250419+deb13u1_all.deb\"\n\t\t\t],\n\t\t\t\"version\": \"20250419+deb13u1\"\n\t\t},\n\t\t\"/trixie-updates/tzdata:amd64=2026f-0+deb13u1\": {\n\t\t\t\"architecture\": \"all\",\n\t\t\t\"depends_on\": [],\n\t\t\t\"filename\": \"pool/main/t/tzdata/tzdata_2026f-0+deb13u1_all.deb\",\n\t\t\t\"name\": \"tzdata\",\n\t\t\t\"section\": \"localization\",\n\t\t\t\"sha256\": \"2c1c561091402883430d0d47c57a3c0aa00b44afc8a6239265065a87211a5c11\",\n\t\t\t\"size\": 267528,\n\t\t\t\"suite\": \"trixie-updates\",\n\t\t\t\"urls\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian/20261201T000000Z/pool/main/t/tzdata/tzdata_2026f-0+deb13u1_all.deb\"\n\t\t\t],\n\t\t\t\"version\": \"2026f-0+deb13u1\"\n\t\t},\n\t\t\"/trixie-updates/tzdata:arm64=2026f-0+deb13u1\": {\n\t\t\t\"architecture\": \"all\",\n\t\t\t\"depends_on\": [],\n\t\t\t\"filename\": \"pool/main/t/tzdata/tzdata_2026f-0+deb13u1_all.deb\",\n\t\t\t\"name\": \"tzdata\",\n\t\t\t\"section\": \"localization\",\n\t\t\t\"sha256\": \"2c1c561091402883430d0d47c57a3c0aa00b44afc8a6239265065a87211a5c11\",\n\t\t\t\"size\": 267528,\n\t\t\t\"suite\": \"trixie-updates\",\n\t\t\t\"urls\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian/20261201T000000Z/pool/main/t/tzdata/tzdata_2026f-0+deb13u1_all.deb\"\n\t\t\t],\n\t\t\t\"version\": \"2026f-0+deb13u1\"\n\t\t},\n\t\t\"/trixie/base-files:amd64=13.8+deb13u8\": {\n\t\t\t\"architecture\": \"amd64\",\n\t\t\t\"depends_on\": [],\n\t\t\t\"filename\": \"pool/main/b/base-files/base-files_13.8+deb13u8_amd64.deb\",\n\t\t\t\"name\": \"base-files\",\n\t\t\t\"section\": \"admin\",\n\t\t\t\"sha256\": \"f5a0546098f38bad5843380521781fe7214e5a283d3bed63f79c505545f262af\",\n\t\t\t\"size\": 88324,\n\t\t\t\"suite\": \"trixie\",\n\t\t\t\"urls\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian/20261201T000000Z/pool/main/b/base-files/base-files_13.8+deb13u8_amd64.deb\"\n\t\t\t],\n\t\t\t\"version\": \"13.8+deb13u8\"\n\t\t},\n\t\t\"/trixie/base-files:arm64=13.8+deb13u8\": {\n\t\t\t\"architecture\": \"arm64\",\n\t\t\t\"depends_on\": [],\n\t\t\t\"filename\": \"pool/main/b/base-files/base-files_13.8+deb13u8_arm64.deb\",\n\t\t\t\"name\": \"base-files\",\n\t\t\t\"section\": \"admin\",\n\t\t\t\"sha256\": \"893616b7ce203a05a0528652f7d754cc5e3de7e8eff3b396f95383a5b8b1c668\",\n\t\t\t\"size\": 88320,\n\t\t\t\"suite\": \"trixie\",\n\t\t\t\"urls\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian/20261201T000000Z/pool/main/b/base-files/base-files_13.8+deb13u8_arm64.deb\"\n\t\t\t],\n\t\t\t\"version\": \"13.8+deb13u8\"\n\t\t},\n\t\t\"/trixie/netbase:amd64=6.5\": {\n\t\t\t\"architecture\": \"all\",\n\t\t\t\"depends_on\": [],\n\t\t\t\"filename\": \"pool/main/n/netbase/netbase_6.5_all.deb\",\n\t\t\t\"name\": \"netbase\",\n\t\t\t\"section\": \"admin\",\n\t\t\t\"sha256\": \"76bafa92947ebd37b0a6f9ec6570412041f56edebc1c66d323731216d318471e\",\n\t\t\t\"size\": 12436,\n\t\t\t\"suite\": \"trixie\",\n\t\t\t\"urls\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian/20261201T000000Z/pool/main/n/netbase/netbase_6.5_all.deb\"\n\t\t\t],\n\t\t\t\"version\": \"6.5\"\n\t\t},\n\t\t\"/trixie/netbase:arm64=6.5\": {\n\t\t\t\"architecture\": \"all\",\n\t\t\t\"depends_on\": [],\n\t\t\t\"filename\": \"pool/main/n/netbase/netbase_6.5_all.deb\",\n\t\t\t\"name\": \"netbase\",\n\t\t\t\"section\": \"admin\",\n\t\t\t\"sha256\": \"76bafa92947ebd37b0a6f9ec6570412041f56edebc1c66d323731216d318471e\",\n\t\t\t\"size\": 12436,\n\t\t\t\"suite\": \"trixie\",\n\t\t\t\"urls\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian/20261201T000000Z/pool/main/n/netbase/netbase_6.5_all.deb\"\n\t\t\t],\n\t\t\t\"version\": \"6.5\"\n\t\t}\n\t},\n\t\"sources\": {\n\t\t\"trixie\": {\n\t\t\t\"architectures\": [\n\t\t\t\t\"amd64\",\n\t\t\t\t\"arm64\"\n\t\t\t],\n\t\t\t\"components\": [\n\t\t\t\t\"main\"\n\t\t\t],\n\t\t\t\"types\": [\n\t\t\t\t\"deb\"\n\t\t\t],\n\t\t\t\"uris\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian/20261201T000000Z\"\n\t\t\t]\n\t\t},\n\t\t\"trixie-security\": {\n\t\t\t\"architectures\": [\n\t\t\t\t\"amd64\",\n\t\t\t\t\"arm64\"\n\t\t\t],\n\t\t\t\"components\": [\n\t\t\t\t\"main\"\n\t\t\t],\n\t\t\t\"types\": [\n\t\t\t\t\"deb\"\n\t\t\t],\n\t\t\t\"uris\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian-security/20261201T000000Z\"\n\t\t\t]\n\t\t},\n\t\t\"trixie-updates\": {\n\t\t\t\"architectures\": [\n\t\t\t\t\"amd64\",\n\t\t\t\t\"arm64\"\n\t\t\t],\n\t\t\t\"components\": [\n\t\t\t\t\"main\"\n\t\t\t],\n\t\t\t\"types\": [\n\t\t\t\t\"deb\"\n\t\t\t],\n\t\t\t\"uris\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian/20261201T000000Z\"\n\t\t\t]\n\t\t}\n\t},\n\t\"version\": 2\n}",
+              "lock_content": "{\n\t\"dependency_sets\": {\n\t\t\"trixie\": {\n\t\t\t\"sets\": {\n\t\t\t\t\"amd64\": {\n\t\t\t\t\t\"/trixie-updates/tzdata:amd64\": \"2026f-0+deb13u1\",\n\t\t\t\t\t\"/trixie/base-files:amd64\": \"13.8+deb13u8\",\n\t\t\t\t\t\"/trixie/netbase:amd64\": \"6.5\"\n\t\t\t\t},\n\t\t\t\t\"arm64\": {\n\t\t\t\t\t\"/trixie-updates/tzdata:arm64\": \"2026f-0+deb13u1\",\n\t\t\t\t\t\"/trixie/base-files:arm64\": \"13.8+deb13u8\",\n\t\t\t\t\t\"/trixie/netbase:arm64\": \"6.5\"\n\t\t\t\t},\n\t\t\t\t\"riscv64\": {\n\t\t\t\t\t\"/trixie-updates/tzdata:riscv64\": \"2026f-0+deb13u1\",\n\t\t\t\t\t\"/trixie/base-files:riscv64\": \"13.8+deb13u8\",\n\t\t\t\t\t\"/trixie/netbase:riscv64\": \"6.5\"\n\t\t\t\t}\n\t\t\t}\n\t\t},\n\t\t\"trixie_cacerts\": {\n\t\t\t\"sets\": {\n\t\t\t\t\"amd64\": {\n\t\t\t\t\t\"/trixie-security/ca-certificates:amd64\": \"20250419+deb13u1\"\n\t\t\t\t},\n\t\t\t\t\"arm64\": {\n\t\t\t\t\t\"/trixie-security/ca-certificates:arm64\": \"20250419+deb13u1\"\n\t\t\t\t},\n\t\t\t\t\"riscv64\": {\n\t\t\t\t\t\"/trixie-security/ca-certificates:riscv64\": \"20250419+deb13u1\"\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t},\n\t\"facts\": {\n\t\t\"trixie-security/main/amd64/Packages/https://snapshot.debian.org/archive/debian-security/20261201T000000Z\": \"sha256-uDUBtUeCqLJzFIeYxClTf92ATXVa52eCEX/rLm29yeQ=\",\n\t\t\"trixie-security/main/arm64/Packages/https://snapshot.debian.org/archive/debian-security/20261201T000000Z\": \"sha256-8O/kSUld7wg7vu14gJWVxo2dgJS5rcHYKYy9Nl5/2pA=\",\n\t\t\"trixie-security/main/riscv64/Packages/https://snapshot.debian.org/archive/debian-security/20261201T000000Z\": \"sha256-9vhq643oqXfX3zz/kMroUTDKYyKqdjGqCO+1Wz7Wv+k=\",\n\t\t\"trixie-updates/main/amd64/Packages/https://snapshot.debian.org/archive/debian/20261201T000000Z\": \"sha256-7qhgxd6hFoDmQpmtsnNsI2fEI1djpm8rcMphzhtRl4o=\",\n\t\t\"trixie-updates/main/arm64/Packages/https://snapshot.debian.org/archive/debian/20261201T000000Z\": \"sha256-7qhgxd6hFoDmQpmtsnNsI2fEI1djpm8rcMphzhtRl4o=\",\n\t\t\"trixie-updates/main/riscv64/Packages/https://snapshot.debian.org/archive/debian/20261201T000000Z\": \"sha256-7qhgxd6hFoDmQpmtsnNsI2fEI1djpm8rcMphzhtRl4o=\",\n\t\t\"trixie/main/amd64/Packages/https://snapshot.debian.org/archive/debian/20261201T000000Z\": \"sha256-vj19lqBA7aBQXBgIzMxn8YO7wF3/CELFD4jmw5ZVdBI=\",\n\t\t\"trixie/main/arm64/Packages/https://snapshot.debian.org/archive/debian/20261201T000000Z\": \"sha256-W5oBDmcw5AGekPy4HJKtWfBhlViQ1pG30RFjfT+NPas=\",\n\t\t\"trixie/main/riscv64/Packages/https://snapshot.debian.org/archive/debian/20261201T000000Z\": \"sha256-9gKU3GTXAK+pDBgzzaCW2LjeHwM+maspaamfuepK/xs=\"\n\t},\n\t\"packages\": {\n\t\t\"/trixie-security/ca-certificates:amd64=20250419+deb13u1\": {\n\t\t\t\"architecture\": \"all\",\n\t\t\t\"depends_on\": [],\n\t\t\t\"filename\": \"pool/updates/main/c/ca-certificates/ca-certificates_20250419+deb13u1_all.deb\",\n\t\t\t\"name\": \"ca-certificates\",\n\t\t\t\"section\": \"misc\",\n\t\t\t\"sha256\": \"c10585ac22c7f617a73d394eea29ba71d0356f350ae973b19043d1b017f80f54\",\n\t\t\t\"size\": 160720,\n\t\t\t\"suite\": \"trixie-security\",\n\t\t\t\"urls\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian-security/20261201T000000Z/pool/updates/main/c/ca-certificates/ca-certificates_20250419+deb13u1_all.deb\"\n\t\t\t],\n\t\t\t\"version\": \"20250419+deb13u1\"\n\t\t},\n\t\t\"/trixie-security/ca-certificates:arm64=20250419+deb13u1\": {\n\t\t\t\"architecture\": \"all\",\n\t\t\t\"depends_on\": [],\n\t\t\t\"filename\": \"pool/updates/main/c/ca-certificates/ca-certificates_20250419+deb13u1_all.deb\",\n\t\t\t\"name\": \"ca-certificates\",\n\t\t\t\"section\": \"misc\",\n\t\t\t\"sha256\": \"c10585ac22c7f617a73d394eea29ba71d0356f350ae973b19043d1b017f80f54\",\n\t\t\t\"size\": 160720,\n\t\t\t\"suite\": \"trixie-security\",\n\t\t\t\"urls\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian-security/20261201T000000Z/pool/updates/main/c/ca-certificates/ca-certificates_20250419+deb13u1_all.deb\"\n\t\t\t],\n\t\t\t\"version\": \"20250419+deb13u1\"\n\t\t},\n\t\t\"/trixie-security/ca-certificates:riscv64=20250419+deb13u1\": {\n\t\t\t\"architecture\": \"all\",\n\t\t\t\"depends_on\": [],\n\t\t\t\"filename\": \"pool/updates/main/c/ca-certificates/ca-certificates_20250419+deb13u1_all.deb\",\n\t\t\t\"name\": \"ca-certificates\",\n\t\t\t\"section\": \"misc\",\n\t\t\t\"sha256\": \"c10585ac22c7f617a73d394eea29ba71d0356f350ae973b19043d1b017f80f54\",\n\t\t\t\"size\": 160720,\n\t\t\t\"suite\": \"trixie-security\",\n\t\t\t\"urls\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian-security/20261201T000000Z/pool/updates/main/c/ca-certificates/ca-certificates_20250419+deb13u1_all.deb\"\n\t\t\t],\n\t\t\t\"version\": \"20250419+deb13u1\"\n\t\t},\n\t\t\"/trixie-updates/tzdata:amd64=2026f-0+deb13u1\": {\n\t\t\t\"architecture\": \"all\",\n\t\t\t\"depends_on\": [],\n\t\t\t\"filename\": \"pool/main/t/tzdata/tzdata_2026f-0+deb13u1_all.deb\",\n\t\t\t\"name\": \"tzdata\",\n\t\t\t\"section\": \"localization\",\n\t\t\t\"sha256\": \"2c1c561091402883430d0d47c57a3c0aa00b44afc8a6239265065a87211a5c11\",\n\t\t\t\"size\": 267528,\n\t\t\t\"suite\": \"trixie-updates\",\n\t\t\t\"urls\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian/20261201T000000Z/pool/main/t/tzdata/tzdata_2026f-0+deb13u1_all.deb\"\n\t\t\t],\n\t\t\t\"version\": \"2026f-0+deb13u1\"\n\t\t},\n\t\t\"/trixie-updates/tzdata:arm64=2026f-0+deb13u1\": {\n\t\t\t\"architecture\": \"all\",\n\t\t\t\"depends_on\": [],\n\t\t\t\"filename\": \"pool/main/t/tzdata/tzdata_2026f-0+deb13u1_all.deb\",\n\t\t\t\"name\": \"tzdata\",\n\t\t\t\"section\": \"localization\",\n\t\t\t\"sha256\": \"2c1c561091402883430d0d47c57a3c0aa00b44afc8a6239265065a87211a5c11\",\n\t\t\t\"size\": 267528,\n\t\t\t\"suite\": \"trixie-updates\",\n\t\t\t\"urls\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian/20261201T000000Z/pool/main/t/tzdata/tzdata_2026f-0+deb13u1_all.deb\"\n\t\t\t],\n\t\t\t\"version\": \"2026f-0+deb13u1\"\n\t\t},\n\t\t\"/trixie-updates/tzdata:riscv64=2026f-0+deb13u1\": {\n\t\t\t\"architecture\": \"all\",\n\t\t\t\"depends_on\": [],\n\t\t\t\"filename\": \"pool/main/t/tzdata/tzdata_2026f-0+deb13u1_all.deb\",\n\t\t\t\"name\": \"tzdata\",\n\t\t\t\"section\": \"localization\",\n\t\t\t\"sha256\": \"2c1c561091402883430d0d47c57a3c0aa00b44afc8a6239265065a87211a5c11\",\n\t\t\t\"size\": 267528,\n\t\t\t\"suite\": \"trixie-updates\",\n\t\t\t\"urls\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian/20261201T000000Z/pool/main/t/tzdata/tzdata_2026f-0+deb13u1_all.deb\"\n\t\t\t],\n\t\t\t\"version\": \"2026f-0+deb13u1\"\n\t\t},\n\t\t\"/trixie/base-files:amd64=13.8+deb13u8\": {\n\t\t\t\"architecture\": \"amd64\",\n\t\t\t\"depends_on\": [],\n\t\t\t\"filename\": \"pool/main/b/base-files/base-files_13.8+deb13u8_amd64.deb\",\n\t\t\t\"name\": \"base-files\",\n\t\t\t\"section\": \"admin\",\n\t\t\t\"sha256\": \"f5a0546098f38bad5843380521781fe7214e5a283d3bed63f79c505545f262af\",\n\t\t\t\"size\": 88324,\n\t\t\t\"suite\": \"trixie\",\n\t\t\t\"urls\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian/20261201T000000Z/pool/main/b/base-files/base-files_13.8+deb13u8_amd64.deb\"\n\t\t\t],\n\t\t\t\"version\": \"13.8+deb13u8\"\n\t\t},\n\t\t\"/trixie/base-files:arm64=13.8+deb13u8\": {\n\t\t\t\"architecture\": \"arm64\",\n\t\t\t\"depends_on\": [],\n\t\t\t\"filename\": \"pool/main/b/base-files/base-files_13.8+deb13u8_arm64.deb\",\n\t\t\t\"name\": \"base-files\",\n\t\t\t\"section\": \"admin\",\n\t\t\t\"sha256\": \"893616b7ce203a05a0528652f7d754cc5e3de7e8eff3b396f95383a5b8b1c668\",\n\t\t\t\"size\": 88320,\n\t\t\t\"suite\": \"trixie\",\n\t\t\t\"urls\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian/20261201T000000Z/pool/main/b/base-files/base-files_13.8+deb13u8_arm64.deb\"\n\t\t\t],\n\t\t\t\"version\": \"13.8+deb13u8\"\n\t\t},\n\t\t\"/trixie/base-files:riscv64=13.8+deb13u8\": {\n\t\t\t\"architecture\": \"riscv64\",\n\t\t\t\"depends_on\": [],\n\t\t\t\"filename\": \"pool/main/b/base-files/base-files_13.8+deb13u8_riscv64.deb\",\n\t\t\t\"name\": \"base-files\",\n\t\t\t\"section\": \"admin\",\n\t\t\t\"sha256\": \"0469b8533bbdbeb71009939962b08009b4a941b23cbf7890fb9c503bbcc34eb7\",\n\t\t\t\"size\": 88320,\n\t\t\t\"suite\": \"trixie\",\n\t\t\t\"urls\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian/20261201T000000Z/pool/main/b/base-files/base-files_13.8+deb13u8_riscv64.deb\"\n\t\t\t],\n\t\t\t\"version\": \"13.8+deb13u8\"\n\t\t},\n\t\t\"/trixie/netbase:amd64=6.5\": {\n\t\t\t\"architecture\": \"all\",\n\t\t\t\"depends_on\": [],\n\t\t\t\"filename\": \"pool/main/n/netbase/netbase_6.5_all.deb\",\n\t\t\t\"name\": \"netbase\",\n\t\t\t\"section\": \"admin\",\n\t\t\t\"sha256\": \"76bafa92947ebd37b0a6f9ec6570412041f56edebc1c66d323731216d318471e\",\n\t\t\t\"size\": 12436,\n\t\t\t\"suite\": \"trixie\",\n\t\t\t\"urls\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian/20261201T000000Z/pool/main/n/netbase/netbase_6.5_all.deb\"\n\t\t\t],\n\t\t\t\"version\": \"6.5\"\n\t\t},\n\t\t\"/trixie/netbase:arm64=6.5\": {\n\t\t\t\"architecture\": \"all\",\n\t\t\t\"depends_on\": [],\n\t\t\t\"filename\": \"pool/main/n/netbase/netbase_6.5_all.deb\",\n\t\t\t\"name\": \"netbase\",\n\t\t\t\"section\": \"admin\",\n\t\t\t\"sha256\": \"76bafa92947ebd37b0a6f9ec6570412041f56edebc1c66d323731216d318471e\",\n\t\t\t\"size\": 12436,\n\t\t\t\"suite\": \"trixie\",\n\t\t\t\"urls\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian/20261201T000000Z/pool/main/n/netbase/netbase_6.5_all.deb\"\n\t\t\t],\n\t\t\t\"version\": \"6.5\"\n\t\t},\n\t\t\"/trixie/netbase:riscv64=6.5\": {\n\t\t\t\"architecture\": \"all\",\n\t\t\t\"depends_on\": [],\n\t\t\t\"filename\": \"pool/main/n/netbase/netbase_6.5_all.deb\",\n\t\t\t\"name\": \"netbase\",\n\t\t\t\"section\": \"admin\",\n\t\t\t\"sha256\": \"76bafa92947ebd37b0a6f9ec6570412041f56edebc1c66d323731216d318471e\",\n\t\t\t\"size\": 12436,\n\t\t\t\"suite\": \"trixie\",\n\t\t\t\"urls\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian/20261201T000000Z/pool/main/n/netbase/netbase_6.5_all.deb\"\n\t\t\t],\n\t\t\t\"version\": \"6.5\"\n\t\t}\n\t},\n\t\"sources\": {\n\t\t\"trixie\": {\n\t\t\t\"architectures\": [\n\t\t\t\t\"amd64\",\n\t\t\t\t\"arm64\",\n\t\t\t\t\"riscv64\"\n\t\t\t],\n\t\t\t\"components\": [\n\t\t\t\t\"main\"\n\t\t\t],\n\t\t\t\"types\": [\n\t\t\t\t\"deb\"\n\t\t\t],\n\t\t\t\"uris\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian/20261201T000000Z\"\n\t\t\t]\n\t\t},\n\t\t\"trixie-security\": {\n\t\t\t\"architectures\": [\n\t\t\t\t\"amd64\",\n\t\t\t\t\"arm64\",\n\t\t\t\t\"riscv64\"\n\t\t\t],\n\t\t\t\"components\": [\n\t\t\t\t\"main\"\n\t\t\t],\n\t\t\t\"types\": [\n\t\t\t\t\"deb\"\n\t\t\t],\n\t\t\t\"uris\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian-security/20261201T000000Z\"\n\t\t\t]\n\t\t},\n\t\t\"trixie-updates\": {\n\t\t\t\"architectures\": [\n\t\t\t\t\"amd64\",\n\t\t\t\t\"arm64\",\n\t\t\t\t\"riscv64\"\n\t\t\t],\n\t\t\t\"components\": [\n\t\t\t\t\"main\"\n\t\t\t],\n\t\t\t\"types\": [\n\t\t\t\t\"deb\"\n\t\t\t],\n\t\t\t\"uris\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian/20261201T000000Z\"\n\t\t\t]\n\t\t}\n\t},\n\t\"version\": 2\n}",
               "mergedusr": false,
               "package_templates": "[]"
             }
@@ -344,9 +364,32 @@
             "repoRuleId": "@@rules_distroless+//apt/private:translate_dependency_set.bzl%translate_dependency_set",
             "attributes": {
               "depset_name": "trixie",
-              "lock_content": "{\n\t\"dependency_sets\": {\n\t\t\"trixie\": {\n\t\t\t\"sets\": {\n\t\t\t\t\"amd64\": {\n\t\t\t\t\t\"/trixie-updates/tzdata:amd64\": \"2026f-0+deb13u1\",\n\t\t\t\t\t\"/trixie/base-files:amd64\": \"13.8+deb13u8\",\n\t\t\t\t\t\"/trixie/netbase:amd64\": \"6.5\"\n\t\t\t\t},\n\t\t\t\t\"arm64\": {\n\t\t\t\t\t\"/trixie-updates/tzdata:arm64\": \"2026f-0+deb13u1\",\n\t\t\t\t\t\"/trixie/base-files:arm64\": \"13.8+deb13u8\",\n\t\t\t\t\t\"/trixie/netbase:arm64\": \"6.5\"\n\t\t\t\t}\n\t\t\t}\n\t\t},\n\t\t\"trixie_cacerts\": {\n\t\t\t\"sets\": {\n\t\t\t\t\"amd64\": {\n\t\t\t\t\t\"/trixie-security/ca-certificates:amd64\": \"20250419+deb13u1\"\n\t\t\t\t},\n\t\t\t\t\"arm64\": {\n\t\t\t\t\t\"/trixie-security/ca-certificates:arm64\": \"20250419+deb13u1\"\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t},\n\t\"facts\": {\n\t\t\"trixie-security/main/amd64/Packages/https://snapshot.debian.org/archive/debian-security/20261201T000000Z\": \"sha256-uDUBtUeCqLJzFIeYxClTf92ATXVa52eCEX/rLm29yeQ=\",\n\t\t\"trixie-security/main/arm64/Packages/https://snapshot.debian.org/archive/debian-security/20261201T000000Z\": \"sha256-8O/kSUld7wg7vu14gJWVxo2dgJS5rcHYKYy9Nl5/2pA=\",\n\t\t\"trixie-updates/main/amd64/Packages/https://snapshot.debian.org/archive/debian/20261201T000000Z\": \"sha256-7qhgxd6hFoDmQpmtsnNsI2fEI1djpm8rcMphzhtRl4o=\",\n\t\t\"trixie-updates/main/arm64/Packages/https://snapshot.debian.org/archive/debian/20261201T000000Z\": \"sha256-7qhgxd6hFoDmQpmtsnNsI2fEI1djpm8rcMphzhtRl4o=\",\n\t\t\"trixie/main/amd64/Packages/https://snapshot.debian.org/archive/debian/20261201T000000Z\": \"sha256-vj19lqBA7aBQXBgIzMxn8YO7wF3/CELFD4jmw5ZVdBI=\",\n\t\t\"trixie/main/arm64/Packages/https://snapshot.debian.org/archive/debian/20261201T000000Z\": \"sha256-W5oBDmcw5AGekPy4HJKtWfBhlViQ1pG30RFjfT+NPas=\"\n\t},\n\t\"packages\": {\n\t\t\"/trixie-security/ca-certificates:amd64=20250419+deb13u1\": {\n\t\t\t\"architecture\": \"all\",\n\t\t\t\"depends_on\": [],\n\t\t\t\"filename\": \"pool/updates/main/c/ca-certificates/ca-certificates_20250419+deb13u1_all.deb\",\n\t\t\t\"name\": \"ca-certificates\",\n\t\t\t\"section\": \"misc\",\n\t\t\t\"sha256\": \"c10585ac22c7f617a73d394eea29ba71d0356f350ae973b19043d1b017f80f54\",\n\t\t\t\"size\": 160720,\n\t\t\t\"suite\": \"trixie-security\",\n\t\t\t\"urls\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian-security/20261201T000000Z/pool/updates/main/c/ca-certificates/ca-certificates_20250419+deb13u1_all.deb\"\n\t\t\t],\n\t\t\t\"version\": \"20250419+deb13u1\"\n\t\t},\n\t\t\"/trixie-security/ca-certificates:arm64=20250419+deb13u1\": {\n\t\t\t\"architecture\": \"all\",\n\t\t\t\"depends_on\": [],\n\t\t\t\"filename\": \"pool/updates/main/c/ca-certificates/ca-certificates_20250419+deb13u1_all.deb\",\n\t\t\t\"name\": \"ca-certificates\",\n\t\t\t\"section\": \"misc\",\n\t\t\t\"sha256\": \"c10585ac22c7f617a73d394eea29ba71d0356f350ae973b19043d1b017f80f54\",\n\t\t\t\"size\": 160720,\n\t\t\t\"suite\": \"trixie-security\",\n\t\t\t\"urls\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian-security/20261201T000000Z/pool/updates/main/c/ca-certificates/ca-certificates_20250419+deb13u1_all.deb\"\n\t\t\t],\n\t\t\t\"version\": \"20250419+deb13u1\"\n\t\t},\n\t\t\"/trixie-updates/tzdata:amd64=2026f-0+deb13u1\": {\n\t\t\t\"architecture\": \"all\",\n\t\t\t\"depends_on\": [],\n\t\t\t\"filename\": \"pool/main/t/tzdata/tzdata_2026f-0+deb13u1_all.deb\",\n\t\t\t\"name\": \"tzdata\",\n\t\t\t\"section\": \"localization\",\n\t\t\t\"sha256\": \"2c1c561091402883430d0d47c57a3c0aa00b44afc8a6239265065a87211a5c11\",\n\t\t\t\"size\": 267528,\n\t\t\t\"suite\": \"trixie-updates\",\n\t\t\t\"urls\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian/20261201T000000Z/pool/main/t/tzdata/tzdata_2026f-0+deb13u1_all.deb\"\n\t\t\t],\n\t\t\t\"version\": \"2026f-0+deb13u1\"\n\t\t},\n\t\t\"/trixie-updates/tzdata:arm64=2026f-0+deb13u1\": {\n\t\t\t\"architecture\": \"all\",\n\t\t\t\"depends_on\": [],\n\t\t\t\"filename\": \"pool/main/t/tzdata/tzdata_2026f-0+deb13u1_all.deb\",\n\t\t\t\"name\": \"tzdata\",\n\t\t\t\"section\": \"localization\",\n\t\t\t\"sha256\": \"2c1c561091402883430d0d47c57a3c0aa00b44afc8a6239265065a87211a5c11\",\n\t\t\t\"size\": 267528,\n\t\t\t\"suite\": \"trixie-updates\",\n\t\t\t\"urls\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian/20261201T000000Z/pool/main/t/tzdata/tzdata_2026f-0+deb13u1_all.deb\"\n\t\t\t],\n\t\t\t\"version\": \"2026f-0+deb13u1\"\n\t\t},\n\t\t\"/trixie/base-files:amd64=13.8+deb13u8\": {\n\t\t\t\"architecture\": \"amd64\",\n\t\t\t\"depends_on\": [],\n\t\t\t\"filename\": \"pool/main/b/base-files/base-files_13.8+deb13u8_amd64.deb\",\n\t\t\t\"name\": \"base-files\",\n\t\t\t\"section\": \"admin\",\n\t\t\t\"sha256\": \"f5a0546098f38bad5843380521781fe7214e5a283d3bed63f79c505545f262af\",\n\t\t\t\"size\": 88324,\n\t\t\t\"suite\": \"trixie\",\n\t\t\t\"urls\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian/20261201T000000Z/pool/main/b/base-files/base-files_13.8+deb13u8_amd64.deb\"\n\t\t\t],\n\t\t\t\"version\": \"13.8+deb13u8\"\n\t\t},\n\t\t\"/trixie/base-files:arm64=13.8+deb13u8\": {\n\t\t\t\"architecture\": \"arm64\",\n\t\t\t\"depends_on\": [],\n\t\t\t\"filename\": \"pool/main/b/base-files/base-files_13.8+deb13u8_arm64.deb\",\n\t\t\t\"name\": \"base-files\",\n\t\t\t\"section\": \"admin\",\n\t\t\t\"sha256\": \"893616b7ce203a05a0528652f7d754cc5e3de7e8eff3b396f95383a5b8b1c668\",\n\t\t\t\"size\": 88320,\n\t\t\t\"suite\": \"trixie\",\n\t\t\t\"urls\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian/20261201T000000Z/pool/main/b/base-files/base-files_13.8+deb13u8_arm64.deb\"\n\t\t\t],\n\t\t\t\"version\": \"13.8+deb13u8\"\n\t\t},\n\t\t\"/trixie/netbase:amd64=6.5\": {\n\t\t\t\"architecture\": \"all\",\n\t\t\t\"depends_on\": [],\n\t\t\t\"filename\": \"pool/main/n/netbase/netbase_6.5_all.deb\",\n\t\t\t\"name\": \"netbase\",\n\t\t\t\"section\": \"admin\",\n\t\t\t\"sha256\": \"76bafa92947ebd37b0a6f9ec6570412041f56edebc1c66d323731216d318471e\",\n\t\t\t\"size\": 12436,\n\t\t\t\"suite\": \"trixie\",\n\t\t\t\"urls\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian/20261201T000000Z/pool/main/n/netbase/netbase_6.5_all.deb\"\n\t\t\t],\n\t\t\t\"version\": \"6.5\"\n\t\t},\n\t\t\"/trixie/netbase:arm64=6.5\": {\n\t\t\t\"architecture\": \"all\",\n\t\t\t\"depends_on\": [],\n\t\t\t\"filename\": \"pool/main/n/netbase/netbase_6.5_all.deb\",\n\t\t\t\"name\": \"netbase\",\n\t\t\t\"section\": \"admin\",\n\t\t\t\"sha256\": \"76bafa92947ebd37b0a6f9ec6570412041f56edebc1c66d323731216d318471e\",\n\t\t\t\"size\": 12436,\n\t\t\t\"suite\": \"trixie\",\n\t\t\t\"urls\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian/20261201T000000Z/pool/main/n/netbase/netbase_6.5_all.deb\"\n\t\t\t],\n\t\t\t\"version\": \"6.5\"\n\t\t}\n\t},\n\t\"sources\": {\n\t\t\"trixie\": {\n\t\t\t\"architectures\": [\n\t\t\t\t\"amd64\",\n\t\t\t\t\"arm64\"\n\t\t\t],\n\t\t\t\"components\": [\n\t\t\t\t\"main\"\n\t\t\t],\n\t\t\t\"types\": [\n\t\t\t\t\"deb\"\n\t\t\t],\n\t\t\t\"uris\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian/20261201T000000Z\"\n\t\t\t]\n\t\t},\n\t\t\"trixie-security\": {\n\t\t\t\"architectures\": [\n\t\t\t\t\"amd64\",\n\t\t\t\t\"arm64\"\n\t\t\t],\n\t\t\t\"components\": [\n\t\t\t\t\"main\"\n\t\t\t],\n\t\t\t\"types\": [\n\t\t\t\t\"deb\"\n\t\t\t],\n\t\t\t\"uris\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian-security/20261201T000000Z\"\n\t\t\t]\n\t\t},\n\t\t\"trixie-updates\": {\n\t\t\t\"architectures\": [\n\t\t\t\t\"amd64\",\n\t\t\t\t\"arm64\"\n\t\t\t],\n\t\t\t\"components\": [\n\t\t\t\t\"main\"\n\t\t\t],\n\t\t\t\"types\": [\n\t\t\t\t\"deb\"\n\t\t\t],\n\t\t\t\"uris\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian/20261201T000000Z\"\n\t\t\t]\n\t\t}\n\t},\n\t\"version\": 2\n}",
+              "lock_content": "{\n\t\"dependency_sets\": {\n\t\t\"trixie\": {\n\t\t\t\"sets\": {\n\t\t\t\t\"amd64\": {\n\t\t\t\t\t\"/trixie-updates/tzdata:amd64\": \"2026f-0+deb13u1\",\n\t\t\t\t\t\"/trixie/base-files:amd64\": \"13.8+deb13u8\",\n\t\t\t\t\t\"/trixie/netbase:amd64\": \"6.5\"\n\t\t\t\t},\n\t\t\t\t\"arm64\": {\n\t\t\t\t\t\"/trixie-updates/tzdata:arm64\": \"2026f-0+deb13u1\",\n\t\t\t\t\t\"/trixie/base-files:arm64\": \"13.8+deb13u8\",\n\t\t\t\t\t\"/trixie/netbase:arm64\": \"6.5\"\n\t\t\t\t},\n\t\t\t\t\"riscv64\": {\n\t\t\t\t\t\"/trixie-updates/tzdata:riscv64\": \"2026f-0+deb13u1\",\n\t\t\t\t\t\"/trixie/base-files:riscv64\": \"13.8+deb13u8\",\n\t\t\t\t\t\"/trixie/netbase:riscv64\": \"6.5\"\n\t\t\t\t}\n\t\t\t}\n\t\t},\n\t\t\"trixie_cacerts\": {\n\t\t\t\"sets\": {\n\t\t\t\t\"amd64\": {\n\t\t\t\t\t\"/trixie-security/ca-certificates:amd64\": \"20250419+deb13u1\"\n\t\t\t\t},\n\t\t\t\t\"arm64\": {\n\t\t\t\t\t\"/trixie-security/ca-certificates:arm64\": \"20250419+deb13u1\"\n\t\t\t\t},\n\t\t\t\t\"riscv64\": {\n\t\t\t\t\t\"/trixie-security/ca-certificates:riscv64\": \"20250419+deb13u1\"\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t},\n\t\"facts\": {\n\t\t\"trixie-security/main/amd64/Packages/https://snapshot.debian.org/archive/debian-security/20261201T000000Z\": \"sha256-uDUBtUeCqLJzFIeYxClTf92ATXVa52eCEX/rLm29yeQ=\",\n\t\t\"trixie-security/main/arm64/Packages/https://snapshot.debian.org/archive/debian-security/20261201T000000Z\": \"sha256-8O/kSUld7wg7vu14gJWVxo2dgJS5rcHYKYy9Nl5/2pA=\",\n\t\t\"trixie-security/main/riscv64/Packages/https://snapshot.debian.org/archive/debian-security/20261201T000000Z\": \"sha256-9vhq643oqXfX3zz/kMroUTDKYyKqdjGqCO+1Wz7Wv+k=\",\n\t\t\"trixie-updates/main/amd64/Packages/https://snapshot.debian.org/archive/debian/20261201T000000Z\": \"sha256-7qhgxd6hFoDmQpmtsnNsI2fEI1djpm8rcMphzhtRl4o=\",\n\t\t\"trixie-updates/main/arm64/Packages/https://snapshot.debian.org/archive/debian/20261201T000000Z\": \"sha256-7qhgxd6hFoDmQpmtsnNsI2fEI1djpm8rcMphzhtRl4o=\",\n\t\t\"trixie-updates/main/riscv64/Packages/https://snapshot.debian.org/archive/debian/20261201T000000Z\": \"sha256-7qhgxd6hFoDmQpmtsnNsI2fEI1djpm8rcMphzhtRl4o=\",\n\t\t\"trixie/main/amd64/Packages/https://snapshot.debian.org/archive/debian/20261201T000000Z\": \"sha256-vj19lqBA7aBQXBgIzMxn8YO7wF3/CELFD4jmw5ZVdBI=\",\n\t\t\"trixie/main/arm64/Packages/https://snapshot.debian.org/archive/debian/20261201T000000Z\": \"sha256-W5oBDmcw5AGekPy4HJKtWfBhlViQ1pG30RFjfT+NPas=\",\n\t\t\"trixie/main/riscv64/Packages/https://snapshot.debian.org/archive/debian/20261201T000000Z\": \"sha256-9gKU3GTXAK+pDBgzzaCW2LjeHwM+maspaamfuepK/xs=\"\n\t},\n\t\"packages\": {\n\t\t\"/trixie-security/ca-certificates:amd64=20250419+deb13u1\": {\n\t\t\t\"architecture\": \"all\",\n\t\t\t\"depends_on\": [],\n\t\t\t\"filename\": \"pool/updates/main/c/ca-certificates/ca-certificates_20250419+deb13u1_all.deb\",\n\t\t\t\"name\": \"ca-certificates\",\n\t\t\t\"section\": \"misc\",\n\t\t\t\"sha256\": \"c10585ac22c7f617a73d394eea29ba71d0356f350ae973b19043d1b017f80f54\",\n\t\t\t\"size\": 160720,\n\t\t\t\"suite\": \"trixie-security\",\n\t\t\t\"urls\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian-security/20261201T000000Z/pool/updates/main/c/ca-certificates/ca-certificates_20250419+deb13u1_all.deb\"\n\t\t\t],\n\t\t\t\"version\": \"20250419+deb13u1\"\n\t\t},\n\t\t\"/trixie-security/ca-certificates:arm64=20250419+deb13u1\": {\n\t\t\t\"architecture\": \"all\",\n\t\t\t\"depends_on\": [],\n\t\t\t\"filename\": \"pool/updates/main/c/ca-certificates/ca-certificates_20250419+deb13u1_all.deb\",\n\t\t\t\"name\": \"ca-certificates\",\n\t\t\t\"section\": \"misc\",\n\t\t\t\"sha256\": \"c10585ac22c7f617a73d394eea29ba71d0356f350ae973b19043d1b017f80f54\",\n\t\t\t\"size\": 160720,\n\t\t\t\"suite\": \"trixie-security\",\n\t\t\t\"urls\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian-security/20261201T000000Z/pool/updates/main/c/ca-certificates/ca-certificates_20250419+deb13u1_all.deb\"\n\t\t\t],\n\t\t\t\"version\": \"20250419+deb13u1\"\n\t\t},\n\t\t\"/trixie-security/ca-certificates:riscv64=20250419+deb13u1\": {\n\t\t\t\"architecture\": \"all\",\n\t\t\t\"depends_on\": [],\n\t\t\t\"filename\": \"pool/updates/main/c/ca-certificates/ca-certificates_20250419+deb13u1_all.deb\",\n\t\t\t\"name\": \"ca-certificates\",\n\t\t\t\"section\": \"misc\",\n\t\t\t\"sha256\": \"c10585ac22c7f617a73d394eea29ba71d0356f350ae973b19043d1b017f80f54\",\n\t\t\t\"size\": 160720,\n\t\t\t\"suite\": \"trixie-security\",\n\t\t\t\"urls\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian-security/20261201T000000Z/pool/updates/main/c/ca-certificates/ca-certificates_20250419+deb13u1_all.deb\"\n\t\t\t],\n\t\t\t\"version\": \"20250419+deb13u1\"\n\t\t},\n\t\t\"/trixie-updates/tzdata:amd64=2026f-0+deb13u1\": {\n\t\t\t\"architecture\": \"all\",\n\t\t\t\"depends_on\": [],\n\t\t\t\"filename\": \"pool/main/t/tzdata/tzdata_2026f-0+deb13u1_all.deb\",\n\t\t\t\"name\": \"tzdata\",\n\t\t\t\"section\": \"localization\",\n\t\t\t\"sha256\": \"2c1c561091402883430d0d47c57a3c0aa00b44afc8a6239265065a87211a5c11\",\n\t\t\t\"size\": 267528,\n\t\t\t\"suite\": \"trixie-updates\",\n\t\t\t\"urls\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian/20261201T000000Z/pool/main/t/tzdata/tzdata_2026f-0+deb13u1_all.deb\"\n\t\t\t],\n\t\t\t\"version\": \"2026f-0+deb13u1\"\n\t\t},\n\t\t\"/trixie-updates/tzdata:arm64=2026f-0+deb13u1\": {\n\t\t\t\"architecture\": \"all\",\n\t\t\t\"depends_on\": [],\n\t\t\t\"filename\": \"pool/main/t/tzdata/tzdata_2026f-0+deb13u1_all.deb\",\n\t\t\t\"name\": \"tzdata\",\n\t\t\t\"section\": \"localization\",\n\t\t\t\"sha256\": \"2c1c561091402883430d0d47c57a3c0aa00b44afc8a6239265065a87211a5c11\",\n\t\t\t\"size\": 267528,\n\t\t\t\"suite\": \"trixie-updates\",\n\t\t\t\"urls\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian/20261201T000000Z/pool/main/t/tzdata/tzdata_2026f-0+deb13u1_all.deb\"\n\t\t\t],\n\t\t\t\"version\": \"2026f-0+deb13u1\"\n\t\t},\n\t\t\"/trixie-updates/tzdata:riscv64=2026f-0+deb13u1\": {\n\t\t\t\"architecture\": \"all\",\n\t\t\t\"depends_on\": [],\n\t\t\t\"filename\": \"pool/main/t/tzdata/tzdata_2026f-0+deb13u1_all.deb\",\n\t\t\t\"name\": \"tzdata\",\n\t\t\t\"section\": \"localization\",\n\t\t\t\"sha256\": \"2c1c561091402883430d0d47c57a3c0aa00b44afc8a6239265065a87211a5c11\",\n\t\t\t\"size\": 267528,\n\t\t\t\"suite\": \"trixie-updates\",\n\t\t\t\"urls\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian/20261201T000000Z/pool/main/t/tzdata/tzdata_2026f-0+deb13u1_all.deb\"\n\t\t\t],\n\t\t\t\"version\": \"2026f-0+deb13u1\"\n\t\t},\n\t\t\"/trixie/base-files:amd64=13.8+deb13u8\": {\n\t\t\t\"architecture\": \"amd64\",\n\t\t\t\"depends_on\": [],\n\t\t\t\"filename\": \"pool/main/b/base-files/base-files_13.8+deb13u8_amd64.deb\",\n\t\t\t\"name\": \"base-files\",\n\t\t\t\"section\": \"admin\",\n\t\t\t\"sha256\": \"f5a0546098f38bad5843380521781fe7214e5a283d3bed63f79c505545f262af\",\n\t\t\t\"size\": 88324,\n\t\t\t\"suite\": \"trixie\",\n\t\t\t\"urls\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian/20261201T000000Z/pool/main/b/base-files/base-files_13.8+deb13u8_amd64.deb\"\n\t\t\t],\n\t\t\t\"version\": \"13.8+deb13u8\"\n\t\t},\n\t\t\"/trixie/base-files:arm64=13.8+deb13u8\": {\n\t\t\t\"architecture\": \"arm64\",\n\t\t\t\"depends_on\": [],\n\t\t\t\"filename\": \"pool/main/b/base-files/base-files_13.8+deb13u8_arm64.deb\",\n\t\t\t\"name\": \"base-files\",\n\t\t\t\"section\": \"admin\",\n\t\t\t\"sha256\": \"893616b7ce203a05a0528652f7d754cc5e3de7e8eff3b396f95383a5b8b1c668\",\n\t\t\t\"size\": 88320,\n\t\t\t\"suite\": \"trixie\",\n\t\t\t\"urls\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian/20261201T000000Z/pool/main/b/base-files/base-files_13.8+deb13u8_arm64.deb\"\n\t\t\t],\n\t\t\t\"version\": \"13.8+deb13u8\"\n\t\t},\n\t\t\"/trixie/base-files:riscv64=13.8+deb13u8\": {\n\t\t\t\"architecture\": \"riscv64\",\n\t\t\t\"depends_on\": [],\n\t\t\t\"filename\": \"pool/main/b/base-files/base-files_13.8+deb13u8_riscv64.deb\",\n\t\t\t\"name\": \"base-files\",\n\t\t\t\"section\": \"admin\",\n\t\t\t\"sha256\": \"0469b8533bbdbeb71009939962b08009b4a941b23cbf7890fb9c503bbcc34eb7\",\n\t\t\t\"size\": 88320,\n\t\t\t\"suite\": \"trixie\",\n\t\t\t\"urls\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian/20261201T000000Z/pool/main/b/base-files/base-files_13.8+deb13u8_riscv64.deb\"\n\t\t\t],\n\t\t\t\"version\": \"13.8+deb13u8\"\n\t\t},\n\t\t\"/trixie/netbase:amd64=6.5\": {\n\t\t\t\"architecture\": \"all\",\n\t\t\t\"depends_on\": [],\n\t\t\t\"filename\": \"pool/main/n/netbase/netbase_6.5_all.deb\",\n\t\t\t\"name\": \"netbase\",\n\t\t\t\"section\": \"admin\",\n\t\t\t\"sha256\": \"76bafa92947ebd37b0a6f9ec6570412041f56edebc1c66d323731216d318471e\",\n\t\t\t\"size\": 12436,\n\t\t\t\"suite\": \"trixie\",\n\t\t\t\"urls\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian/20261201T000000Z/pool/main/n/netbase/netbase_6.5_all.deb\"\n\t\t\t],\n\t\t\t\"version\": \"6.5\"\n\t\t},\n\t\t\"/trixie/netbase:arm64=6.5\": {\n\t\t\t\"architecture\": \"all\",\n\t\t\t\"depends_on\": [],\n\t\t\t\"filename\": \"pool/main/n/netbase/netbase_6.5_all.deb\",\n\t\t\t\"name\": \"netbase\",\n\t\t\t\"section\": \"admin\",\n\t\t\t\"sha256\": \"76bafa92947ebd37b0a6f9ec6570412041f56edebc1c66d323731216d318471e\",\n\t\t\t\"size\": 12436,\n\t\t\t\"suite\": \"trixie\",\n\t\t\t\"urls\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian/20261201T000000Z/pool/main/n/netbase/netbase_6.5_all.deb\"\n\t\t\t],\n\t\t\t\"version\": \"6.5\"\n\t\t},\n\t\t\"/trixie/netbase:riscv64=6.5\": {\n\t\t\t\"architecture\": \"all\",\n\t\t\t\"depends_on\": [],\n\t\t\t\"filename\": \"pool/main/n/netbase/netbase_6.5_all.deb\",\n\t\t\t\"name\": \"netbase\",\n\t\t\t\"section\": \"admin\",\n\t\t\t\"sha256\": \"76bafa92947ebd37b0a6f9ec6570412041f56edebc1c66d323731216d318471e\",\n\t\t\t\"size\": 12436,\n\t\t\t\"suite\": \"trixie\",\n\t\t\t\"urls\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian/20261201T000000Z/pool/main/n/netbase/netbase_6.5_all.deb\"\n\t\t\t],\n\t\t\t\"version\": \"6.5\"\n\t\t}\n\t},\n\t\"sources\": {\n\t\t\"trixie\": {\n\t\t\t\"architectures\": [\n\t\t\t\t\"amd64\",\n\t\t\t\t\"arm64\",\n\t\t\t\t\"riscv64\"\n\t\t\t],\n\t\t\t\"components\": [\n\t\t\t\t\"main\"\n\t\t\t],\n\t\t\t\"types\": [\n\t\t\t\t\"deb\"\n\t\t\t],\n\t\t\t\"uris\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian/20261201T000000Z\"\n\t\t\t]\n\t\t},\n\t\t\"trixie-security\": {\n\t\t\t\"architectures\": [\n\t\t\t\t\"amd64\",\n\t\t\t\t\"arm64\",\n\t\t\t\t\"riscv64\"\n\t\t\t],\n\t\t\t\"components\": [\n\t\t\t\t\"main\"\n\t\t\t],\n\t\t\t\"types\": [\n\t\t\t\t\"deb\"\n\t\t\t],\n\t\t\t\"uris\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian-security/20261201T000000Z\"\n\t\t\t]\n\t\t},\n\t\t\"trixie-updates\": {\n\t\t\t\"architectures\": [\n\t\t\t\t\"amd64\",\n\t\t\t\t\"arm64\",\n\t\t\t\t\"riscv64\"\n\t\t\t],\n\t\t\t\"components\": [\n\t\t\t\t\"main\"\n\t\t\t],\n\t\t\t\"types\": [\n\t\t\t\t\"deb\"\n\t\t\t],\n\t\t\t\"uris\": [\n\t\t\t\t\"https://snapshot.debian.org/archive/debian/20261201T000000Z\"\n\t\t\t]\n\t\t}\n\t},\n\t\"version\": 2\n}",
               "mergedusr": false,
               "package_templates": "[]"
+            }
+          },
+          "trixie-security_ca-certificates-riscv64_20250419-deb13u1_filemap": {
+            "repoRuleId": "@@rules_distroless+//apt/private:deb_filemap.bzl%deb_filemap",
+            "attributes": {
+              "urls": [
+                "https://snapshot.debian.org/archive/debian-security/20261201T000000Z/pool/updates/main/c/ca-certificates/ca-certificates_20250419+deb13u1_all.deb"
+              ],
+              "sha256": "c10585ac22c7f617a73d394eea29ba71d0356f350ae973b19043d1b017f80f54"
+            }
+          },
+          "trixie-security_ca-certificates-riscv64_20250419-deb13u1": {
+            "repoRuleId": "@@rules_distroless+//apt/private:deb_import.bzl%deb_import",
+            "attributes": {
+              "target_name": "trixie-security_ca-certificates-riscv64_20250419-deb13u1",
+              "urls": [
+                "https://snapshot.debian.org/archive/debian-security/20261201T000000Z/pool/updates/main/c/ca-certificates/ca-certificates_20250419+deb13u1_all.deb"
+              ],
+              "sha256": "c10585ac22c7f617a73d394eea29ba71d0356f350ae973b19043d1b017f80f54",
+              "mergedusr": false,
+              "depends_on": [],
+              "dep_filemaps": [],
+              "package_name": "ca-certificates"
             }
           },
           "trixie-security_ca-certificates-arm64_20250419-deb13u1_filemap": {
@@ -395,6 +438,29 @@
               "package_name": "ca-certificates"
             }
           },
+          "trixie-updates_tzdata-riscv64_2026f-0-deb13u1_filemap": {
+            "repoRuleId": "@@rules_distroless+//apt/private:deb_filemap.bzl%deb_filemap",
+            "attributes": {
+              "urls": [
+                "https://snapshot.debian.org/archive/debian/20261201T000000Z/pool/main/t/tzdata/tzdata_2026f-0+deb13u1_all.deb"
+              ],
+              "sha256": "2c1c561091402883430d0d47c57a3c0aa00b44afc8a6239265065a87211a5c11"
+            }
+          },
+          "trixie-updates_tzdata-riscv64_2026f-0-deb13u1": {
+            "repoRuleId": "@@rules_distroless+//apt/private:deb_import.bzl%deb_import",
+            "attributes": {
+              "target_name": "trixie-updates_tzdata-riscv64_2026f-0-deb13u1",
+              "urls": [
+                "https://snapshot.debian.org/archive/debian/20261201T000000Z/pool/main/t/tzdata/tzdata_2026f-0+deb13u1_all.deb"
+              ],
+              "sha256": "2c1c561091402883430d0d47c57a3c0aa00b44afc8a6239265065a87211a5c11",
+              "mergedusr": false,
+              "depends_on": [],
+              "dep_filemaps": [],
+              "package_name": "tzdata"
+            }
+          },
           "trixie-updates_tzdata-arm64_2026f-0-deb13u1_filemap": {
             "repoRuleId": "@@rules_distroless+//apt/private:deb_filemap.bzl%deb_filemap",
             "attributes": {
@@ -441,6 +507,29 @@
               "package_name": "tzdata"
             }
           },
+          "trixie_netbase-riscv64_6.5_filemap": {
+            "repoRuleId": "@@rules_distroless+//apt/private:deb_filemap.bzl%deb_filemap",
+            "attributes": {
+              "urls": [
+                "https://snapshot.debian.org/archive/debian/20261201T000000Z/pool/main/n/netbase/netbase_6.5_all.deb"
+              ],
+              "sha256": "76bafa92947ebd37b0a6f9ec6570412041f56edebc1c66d323731216d318471e"
+            }
+          },
+          "trixie_netbase-riscv64_6.5": {
+            "repoRuleId": "@@rules_distroless+//apt/private:deb_import.bzl%deb_import",
+            "attributes": {
+              "target_name": "trixie_netbase-riscv64_6.5",
+              "urls": [
+                "https://snapshot.debian.org/archive/debian/20261201T000000Z/pool/main/n/netbase/netbase_6.5_all.deb"
+              ],
+              "sha256": "76bafa92947ebd37b0a6f9ec6570412041f56edebc1c66d323731216d318471e",
+              "mergedusr": false,
+              "depends_on": [],
+              "dep_filemaps": [],
+              "package_name": "netbase"
+            }
+          },
           "trixie_netbase-arm64_6.5_filemap": {
             "repoRuleId": "@@rules_distroless+//apt/private:deb_filemap.bzl%deb_filemap",
             "attributes": {
@@ -485,6 +574,29 @@
               "depends_on": [],
               "dep_filemaps": [],
               "package_name": "netbase"
+            }
+          },
+          "trixie_base-files-riscv64_13.8-deb13u8_filemap": {
+            "repoRuleId": "@@rules_distroless+//apt/private:deb_filemap.bzl%deb_filemap",
+            "attributes": {
+              "urls": [
+                "https://snapshot.debian.org/archive/debian/20261201T000000Z/pool/main/b/base-files/base-files_13.8+deb13u8_riscv64.deb"
+              ],
+              "sha256": "0469b8533bbdbeb71009939962b08009b4a941b23cbf7890fb9c503bbcc34eb7"
+            }
+          },
+          "trixie_base-files-riscv64_13.8-deb13u8": {
+            "repoRuleId": "@@rules_distroless+//apt/private:deb_import.bzl%deb_import",
+            "attributes": {
+              "target_name": "trixie_base-files-riscv64_13.8-deb13u8",
+              "urls": [
+                "https://snapshot.debian.org/archive/debian/20261201T000000Z/pool/main/b/base-files/base-files_13.8+deb13u8_riscv64.deb"
+              ],
+              "sha256": "0469b8533bbdbeb71009939962b08009b4a941b23cbf7890fb9c503bbcc34eb7",
+              "mergedusr": false,
+              "depends_on": [],
+              "dep_filemaps": [],
+              "package_name": "base-files"
             }
           },
           "trixie_base-files-arm64_13.8-deb13u8_filemap": {
@@ -795,6 +907,80 @@
         }
       }
     },
+    "@@windows_support+//windows:extensions.bzl%msvc_runtime": {
+      "general": {
+        "bzlTransitiveDigest": "/fpjACapwytnUWPsK9hfNxq/3i0vYEbGgvEFP3etVEA=",
+        "usagesDigest": "CnU6rkr4VWmpZfYkjacUA6xZDFYbdJE1CwhRxOgYcDo=",
+        "recordedInputs": [
+          "REPO_MAPPING:windows_support+,bazel_tools bazel_tools"
+        ],
+        "generatedRepoSpecs": {
+          "msvc_runtime": {
+            "repoRuleId": "@@windows_support+//windows/private/extensions:msvc_runtime.bzl%_msvc_runtime_repository",
+            "attributes": {
+              "msvc_version": "14.50.35717",
+              "architectures": [
+                "x64",
+                "arm64"
+              ],
+              "installer_manifest_url": "https://download.visualstudio.microsoft.com/download/pr/fdc37f6e-59f6-4054-838a-b476eeaa6ec3/1d82370739911457e0a2f6be15d8b5f569531b352b2eabb961429eea1e99e356/VisualStudio.vsman",
+              "installer_manifest_integrity": "sha256-qOhU+p8/uurCfXME4pfxZg1xN0ATid61fPeYPzPBb+8="
+            }
+          }
+        },
+        "moduleExtensionMetadata": {
+          "explicitRootModuleDirectDeps": [],
+          "explicitRootModuleDirectDevDeps": [
+            "msvc_runtime"
+          ],
+          "useAllRepos": "NO",
+          "reproducible": false
+        }
+      }
+    },
+    "@@windows_support+//windows:extensions.bzl%windows_sdk": {
+      "general": {
+        "bzlTransitiveDigest": "/fpjACapwytnUWPsK9hfNxq/3i0vYEbGgvEFP3etVEA=",
+        "usagesDigest": "1kl1FrgrJQlIGd5Z/4/mPY40BMI415pP35mSjtfHumg=",
+        "recordedInputs": [
+          "REPO_MAPPING:windows_support+,bazel_tools bazel_tools"
+        ],
+        "generatedRepoSpecs": {
+          "windows_sdk": {
+            "repoRuleId": "@@windows_support+//windows/private/extensions:windows_sdk.bzl%_windows_sdk_repository",
+            "attributes": {
+              "windows_sdk_version": "10.0.26100.7705",
+              "windows_sdk_integrity": {
+                "Microsoft.Windows.SDK.CPP": "sha256-/0VWYL7gcadEcVqWZWZvopwHaBV509gVlZqe7FpVZCQ=",
+                "Microsoft.Windows.SDK.CPP.x64": "sha256-rWzpD/lAEGmdKVSLPCseUsieuBFD4hmRVdmlw4ABtSs=",
+                "Microsoft.Windows.SDK.CPP.arm64": "sha256-A7wMA9Q5zvhQdLvNQl+dXTptO0Z5Z6zSHaO6bf7q+mc="
+              },
+              "transformations": {
+                "base/c/Include/10.0.26100.0/shared/driverspecs.h": "base/c/Include/10.0.26100.0/shared/DriverSpecs.h",
+                "base/c/Include/10.0.26100.0/shared/specstrings.h": "base/c/Include/10.0.26100.0/shared/SpecStrings.h",
+                "base/c/Include/10.0.26100.0/um/ole2.h": "base/c/Include/10.0.26100.0/um/Ole2.h",
+                "base/c/Include/10.0.26100.0/um/olectl.h": "base/c/Include/10.0.26100.0/um/OleCtl.h",
+                "**/*.h": "lowercase",
+                "**/*.lib": "lowercase",
+                "**/*.Lib": "lowercase"
+              },
+              "architectures": [
+                "x64",
+                "arm64"
+              ]
+            }
+          }
+        },
+        "moduleExtensionMetadata": {
+          "explicitRootModuleDirectDeps": [],
+          "explicitRootModuleDirectDevDeps": [
+            "windows_sdk"
+          ],
+          "useAllRepos": "NO",
+          "reproducible": false
+        }
+      }
+    },
     "@@yq.bzl+//yq:extensions.bzl%yq": {
       "general": {
         "bzlTransitiveDigest": "61Uz+o5PnlY0jJfPZEUNqsKxnM/UCLeWsn5VVCc8u5Y=",
@@ -872,18 +1058,24 @@
       "formats": {
         "trixie-security/main/amd64/Packages/https://snapshot.debian.org/archive/debian-security/20261201T000000Z": ".xz",
         "trixie-security/main/arm64/Packages/https://snapshot.debian.org/archive/debian-security/20261201T000000Z": ".xz",
+        "trixie-security/main/riscv64/Packages/https://snapshot.debian.org/archive/debian-security/20261201T000000Z": ".xz",
         "trixie-updates/main/amd64/Packages/https://snapshot.debian.org/archive/debian/20261201T000000Z": ".xz",
         "trixie-updates/main/arm64/Packages/https://snapshot.debian.org/archive/debian/20261201T000000Z": ".xz",
+        "trixie-updates/main/riscv64/Packages/https://snapshot.debian.org/archive/debian/20261201T000000Z": ".xz",
         "trixie/main/amd64/Packages/https://snapshot.debian.org/archive/debian/20261201T000000Z": ".xz",
-        "trixie/main/arm64/Packages/https://snapshot.debian.org/archive/debian/20261201T000000Z": ".xz"
+        "trixie/main/arm64/Packages/https://snapshot.debian.org/archive/debian/20261201T000000Z": ".xz",
+        "trixie/main/riscv64/Packages/https://snapshot.debian.org/archive/debian/20261201T000000Z": ".xz"
       },
       "indices": {
         "trixie-security/main/amd64/Packages/https://snapshot.debian.org/archive/debian-security/20261201T000000Z": "sha256-uDUBtUeCqLJzFIeYxClTf92ATXVa52eCEX/rLm29yeQ=",
         "trixie-security/main/arm64/Packages/https://snapshot.debian.org/archive/debian-security/20261201T000000Z": "sha256-8O/kSUld7wg7vu14gJWVxo2dgJS5rcHYKYy9Nl5/2pA=",
+        "trixie-security/main/riscv64/Packages/https://snapshot.debian.org/archive/debian-security/20261201T000000Z": "sha256-9vhq643oqXfX3zz/kMroUTDKYyKqdjGqCO+1Wz7Wv+k=",
         "trixie-updates/main/amd64/Packages/https://snapshot.debian.org/archive/debian/20261201T000000Z": "sha256-7qhgxd6hFoDmQpmtsnNsI2fEI1djpm8rcMphzhtRl4o=",
         "trixie-updates/main/arm64/Packages/https://snapshot.debian.org/archive/debian/20261201T000000Z": "sha256-7qhgxd6hFoDmQpmtsnNsI2fEI1djpm8rcMphzhtRl4o=",
+        "trixie-updates/main/riscv64/Packages/https://snapshot.debian.org/archive/debian/20261201T000000Z": "sha256-7qhgxd6hFoDmQpmtsnNsI2fEI1djpm8rcMphzhtRl4o=",
         "trixie/main/amd64/Packages/https://snapshot.debian.org/archive/debian/20261201T000000Z": "sha256-vj19lqBA7aBQXBgIzMxn8YO7wF3/CELFD4jmw5ZVdBI=",
-        "trixie/main/arm64/Packages/https://snapshot.debian.org/archive/debian/20261201T000000Z": "sha256-W5oBDmcw5AGekPy4HJKtWfBhlViQ1pG30RFjfT+NPas="
+        "trixie/main/arm64/Packages/https://snapshot.debian.org/archive/debian/20261201T000000Z": "sha256-W5oBDmcw5AGekPy4HJKtWfBhlViQ1pG30RFjfT+NPas=",
+        "trixie/main/riscv64/Packages/https://snapshot.debian.org/archive/debian/20261201T000000Z": "sha256-9gKU3GTXAK+pDBgzzaCW2LjeHwM+maspaamfuepK/xs="
       }
     },
     "@@rules_rs+//rs:extensions.bzl%crate": {
@@ -1743,6 +1935,17 @@
       "rustfmt-1.100.1-x86_64-apple-darwin.tar.zst": "44286bdd10c1af4605783afe9e8af100195df1941ce9d03d565e2b8cdf2bad27",
       "rustfmt-1.100.1-x86_64-pc-windows-msvc.tar.zst": "194df4b341be959416a6f1412aa057a73b97017d34b800ac2a5c4ff3b4fef923",
       "rustfmt-1.100.1-x86_64-unknown-linux-gnu.tar.zst": "3d9883397c2f2f75e06a2e0ade23cebdee37c2b9c0944146a41678156094c1bd"
+    },
+    "@@windows_support+//windows:extensions.bzl%msvc_runtime": {
+      "visual_studio_installer_manifest_v1": {
+        "integrity": "sha256-qOhU+p8/uurCfXME4pfxZg1xN0ATid61fPeYPzPBb+8=",
+        "request": {
+          "visual_studio_channel_url": "https://aka.ms/vs/stable/channel",
+          "visual_studio_installer_manifest_integrity": "sha256-qOhU+p8/uurCfXME4pfxZg1xN0ATid61fPeYPzPBb+8=",
+          "visual_studio_installer_manifest_url": "https://download.visualstudio.microsoft.com/download/pr/fdc37f6e-59f6-4054-838a-b476eeaa6ec3/1d82370739911457e0a2f6be15d8b5f569531b352b2eabb961429eea1e99e356/VisualStudio.vsman"
+        },
+        "url": "https://download.visualstudio.microsoft.com/download/pr/fdc37f6e-59f6-4054-838a-b476eeaa6ec3/1d82370739911457e0a2f6be15d8b5f569531b352b2eabb961429eea1e99e356/VisualStudio.vsman"
+      }
     }
   },
   "factsVersions": {}

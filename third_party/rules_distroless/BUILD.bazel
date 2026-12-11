@@ -1,1 +1,4 @@
-exports_files(["include_transitive.patch"])
+exports_files([
+    "include_transitive.patch",
+    "riscv64.patch",
+])

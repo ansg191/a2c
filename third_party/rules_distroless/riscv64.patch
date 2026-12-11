@@ -1,0 +1,11 @@
+diff --git a/apt/private/translate_dependency_set.bzl b/apt/private/translate_dependency_set.bzl
+--- a/apt/private/translate_dependency_set.bzl
++++ b/apt/private/translate_dependency_set.bzl
+@@ -27,6 +27,7 @@
+     "arm64": "arm64",
+     "ppc64el": "ppc64le",
+     "mips64el": "mips64",
++    "riscv64": "riscv64",
+     "s390x": "s390x",
+     "i386": "x86_32",
+     "armhf": "armv7e-mf",

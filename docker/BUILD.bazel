@@ -134,6 +134,7 @@ image_index(
     platforms = [
         "//docker/platforms:linux_amd64",
         "//docker/platforms:linux_arm64",
+        "//docker/platforms:linux_riscv64",
     ],
 )
 

@@ -11,7 +11,7 @@ Bazel-only inputs for external dependencies: patches to crates and Bazel modules
 |-----------|---------|
 | `libsqlite3-sys/` | Patch that makes `libsqlite3-sys` use its shipped bindings under Bazel (see `libsqlite3-sys/AGENTS.md`) |
 | `mimalloc/` | `nooverride.patch` for the mimalloc BCR module (`single_version_override`): adds `:mimalloc-nooverride`, `src/static.c` built without `MI_MALLOC_OVERRIDE` like `libmimalloc-sys`'s build script does. `libmimalloc-sys` links it (crate annotation in `MODULE.bazel`), because the module's own targets override malloc/free, which clashes with musl's `libc.a` in the static image build |
-| `rules_distroless/` | `include_transitive.patch`: bazel-contrib/rules_distroless#259 rebased onto v0.11.2, so `apt.install(include_transitive = False)` takes effect. Drop it once a release includes the fix |
+| `rules_distroless/` | `include_transitive.patch`: bazel-contrib/rules_distroless#259 rebased onto v0.11.2, so `apt.install(include_transitive = False)` takes effect. Drop it once a release includes the fix. `riscv64.patch`: adds `riscv64` to the Debian-to-`@platforms//cpu` map in `apt/private/translate_dependency_set.bzl`, without which the generated apt repos fail to load once `riscv64` is in `architectures` |
 | `debian/` | ASCII-armored Debian archive signing keys: bookworm/trixie automatic and trixie stable for `trixie` and `trixie-updates`, bookworm/trixie security for `trixie-security`. gpgv fails if any signer of an `InRelease` is missing, so add the next release's keys before its suites. Fingerprints are in its `BUILD.bazel` |
 
 ## For AI Agents
