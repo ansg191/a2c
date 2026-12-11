@@ -6,6 +6,11 @@ import %workspace%/tools/preset.bazelrc
 # Project-specific flags
 # This is also a place to override settings from the presets
 
+# Stamp values for the push targets' tags (always) and the container image's
+# OCI labels and annotations (only under --stamp, e.g.
+# `bazel run --stamp //docker:push_release`).
+common --workspace_status_command=tools/workspace_status.sh
+
 ########################
 # User preferences
 # Load any settings & overrides specific to the current user from `user.bazelrc`.

@@ -1,0 +1,99 @@
+# Local a2c stack: the ACME server on PostgreSQL, with a throwaway CA.
+#
+#   bazel run //docker:image_load   # builds ghcr.io/ansg191/a2c:dev
+#   docker compose up
+#
+# The directory is then at http://localhost:8080/directory. Set A2C_IMAGE
+# to run a published image instead (e.g. ghcr.io/ansg191/a2c:main).
+#
+# a2c serves plain HTTP; put a TLS-terminating proxy in front of it for
+# anything but local testing, and set A2C_BASE_URL to its public URL.
+
+name: a2c
+
+services:
+  a2c:
+    image: ${A2C_IMAGE:-ghcr.io/ansg191/a2c:dev}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      ca-init:
+        condition: service_completed_successfully
+    ports:
+      - "${A2C_PORT_HOST:-8080}:8080"
+    configs:
+      - source: a2c
+        target: /etc/a2c/config.toml
+    environment:
+      RUST_LOG: ${RUST_LOG:-info}
+      MIMALLOC_SHOW_STATS: 1
+      MIMALLOC_VERBOSE: 1
+    volumes:
+      - ca:/etc/a2c/ca:ro
+
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: a2c
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-a2c}
+      POSTGRES_DB: a2c
+    volumes:
+      - db:/var/lib/postgresql
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "a2c", "-d", "a2c"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  # Creates a self-signed CA in the "ca" volume on first start and leaves an
+  # existing one alone. To use your own CA, put ca.pem and ca-key.pem in the
+  # volume (or replace it with a bind mount) before starting.
+  ca-init:
+    image: alpine/openssl:latest
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        cd /ca
+        if [ ! -f ca.pem ] || [ ! -f ca-key.pem ]; then
+          openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 \
+            -nodes -keyout ca-key.pem -out ca.pem -days 3650 \
+            -subj "/CN=a2c development CA" \
+            -addext "basicConstraints=critical,CA:TRUE" \
+            -addext "keyUsage=critical,keyCertSign,cRLSign"
+          echo "generated a new CA in the ca volume"
+        fi
+        # The a2c image runs as nonroot (65532).
+        chown 65532:65532 ca.pem ca-key.pem
+        chmod 0444 ca.pem
+        chmod 0400 ca-key.pem
+    volumes:
+      - ca:/ca
+
+configs:
+  a2c:
+    content: |
+      # The listen address comes from the image (A2C_LISTEN=0.0.0.0:8080).
+      [service]
+      base_url = "${A2C_BASE_URL:-http://localhost:8080}"
+
+      [database]
+      url = "postgres://a2c:${POSTGRES_PASSWORD:-a2c}@db/a2c"
+
+      [ca]
+      type = "local"
+      certificate = "/etc/a2c/ca/ca.pem"
+      key = "/etc/a2c/ca/ca-key.pem"
+
+      [challenges.http01]
+      enabled = true
+
+      [challenges.dns01]
+      enabled = true
+
+volumes:
+  db:
+  ca:

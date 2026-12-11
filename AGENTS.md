@@ -10,9 +10,8 @@ An RFC 8555 ACME server written in Rust (plus RFC 8737, 8738 IP identifiers, 882
 |------|-------------|
 | `Cargo.toml` | Workspace manifest (resolver 3) listing the eight member crates |
 | `Cargo.lock` | Locked dependency graph; Bazel reads it too (`crate.from_cargo`), so keep it committed and current |
-| `MODULE.bazel` | Bazel module: Rust 1.100.1 toolchain (edition 2024), LLVM toolchain, aws-lc and sqlite3 modules, crate annotations for `aws-lc-sys`/`aws-lc-rs`/`libsqlite3-sys` |
+| `MODULE.bazel` | Bazel module: Rust 1.100.1 toolchain (edition 2024), LLVM toolchain, aws-lc and sqlite3 modules, crate annotations for `aws-lc-sys`/`aws-lc-rs`/`libsqlite3-sys`, Debian packages (`rules_distroless` apt, snapshot-pinned) for the container image |
 | `MODULE.bazel.lock` | Bazel module lockfile |
-| `BUILD.bazel` | Empty root package |
 | `.bazelrc` | Imports `tools/preset.bazelrc`, then optional per-user `user.bazelrc` (gitignored) |
 | `.bazelversion` | Bazel 9.3.3 |
 | `.rustfmt.toml` | Nightly rustfmt settings: style edition 2024, crate-granular imports grouped std/external/crate, wrapped comments, reordered impl items |
@@ -30,8 +29,9 @@ An RFC 8555 ACME server written in Rust (plus RFC 8737, 8738 IP identifiers, 882
 | `a2c-ca-local/` | `CaHandler` that signs in-process with a CA certificate and key it is given (the binary loads them from PEM files) (see `a2c-ca-local/AGENTS.md`) |
 | `a2c-store-toasty/` | `Store` on the Toasty ORM: SQLite, PostgreSQL, MySQL, MariaDB, Turso (see `a2c-store-toasty/AGENTS.md`) |
 | `a2c/` | The server binary: config + `A2C_` env overrides, wiring, housekeeping, graceful shutdown. Serves plain HTTP (TLS ends at a reverse proxy) and supports only SQLite and PostgreSQL databases (see `a2c/AGENTS.md`) |
-| `third_party/` | Bazel-only patches for external crates (see `third_party/AGENTS.md`) |
-| `tools/` | Bazel flag presets (see `tools/AGENTS.md`) |
+| `docker/` | The `a2c` container image, built from scratch with `rules_img` base-image rules, plus `rules_distroless` for apt packages and the `cacerts` bundle (no pulled base): `//docker:image_index` (linux amd64 + arm64), `//docker:image_load`, `//docker:push_main` and `//docker:push_release` (to `ghcr.io/ansg191/a2c`; tagged `manual`, and they fail to build from a dirty tree via `//docker:clean_tree`; run with `--stamp` so the image gets its created/revision/version annotations). `docker/platforms/` holds the target platforms |
+| `third_party/` | Bazel-only patches for external crates and modules, and Debian archive keys (see `third_party/AGENTS.md`) |
+| `tools/` | Bazel flag presets and the workspace status script (see `tools/AGENTS.md`) |
 
 Normal-dependency order (dev-dependencies differ: `a2c-axum`'s tests use `a2c-ca-local` and `a2c-store-toasty`):
 ```
@@ -78,7 +78,7 @@ a2c-proto
 - `toasty` - ORM for the store; `rusqlite` for SQLite specifics
 - `reqwest`, `hickory-resolver` - HTTP-01 and DNS-01 validation
 - `clap`, `toml`, `humantime-serde`, `tracing` - binary CLI, config, logging
-- Bazel: `rules_rs`, `llvm` toolchain, `aws-lc` and `sqlite3` BCR modules
+- Bazel: `rules_rs`, `llvm` toolchain, `aws-lc` and `sqlite3` BCR modules, `rules_distroless` and `rules_img` for the container image
 
 ## Manual Notes
 

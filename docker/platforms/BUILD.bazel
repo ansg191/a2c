@@ -1,0 +1,32 @@
+# Target platforms for the container image (//docker:image_index,
+# //docker:image_load). a2c is built against musl, which Rust links statically,
+# so the image needs no libc.
+#
+# rules_rs's platforms rather than @llvm//platforms:*_musl: rules_rs only picks
+# its musl Rust toolchain when @rules_rs//rs/platforms/constraints:musl is set
+# (the default is glibc).
+
+package(default_visibility = ["//visibility:public"])
+
+platform(
+    name = "linux_amd64",
+    parents = ["@rules_rs//rs/platforms:x86_64-unknown-linux-musl"],
+)
+
+platform(
+    name = "linux_arm64",
+    parents = ["@rules_rs//rs/platforms:aarch64-unknown-linux-musl"],
+)
+
+# The host CPU, but Linux: what the local Docker daemon (OrbStack's Linux VM)
+# runs. The musl constraints match the rules_rs platforms above.
+platform(
+    name = "host_docker",
+    constraint_values = [
+        "@platforms//os:linux",
+        "@rules_rs//rs/platforms/constraints:musl",
+        "@llvm//constraints/libc:musl",
+        "@llvm//constraints/pie:off",
+    ],
+    parents = ["@platforms//host"],
+)

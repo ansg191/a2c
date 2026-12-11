@@ -1,0 +1,215 @@
+load(
+    "@rules_img//img:base_images.bzl",
+    "base_image_layer",
+    "etc_passwd",
+    "group_entry",
+    "passwd_entry",
+)
+load("@rules_distroless//distroless:defs.bzl", "cacerts")
+load("@rules_img//img:image.bzl", "image_index", "image_manifest")
+load("@rules_img//img:layer.bzl", "layer_from_binary", "layer_from_tar")
+load("@rules_img//img:load.bzl", "image_load")
+load("@rules_img//img:push.bzl", "image_push")
+
+NONROOT = 65532
+
+# Only for targets that read the apt repos directly, whose select()s have no
+# branch for other platforms; everything built on them inherits it.
+LINUX_ONLY = ["@platforms//os:linux"]
+
+# Pre-defined OCI annotation keys
+# (https://specs.opencontainers.org/image-spec/annotations/), set as config
+# labels, manifest annotations and index annotations.
+OCI_ANNOTATIONS = {
+    "org.opencontainers.image.description": "An RFC 8555 ACME server",
+    "org.opencontainers.image.source": "https://github.com/ansg191/a2c",
+    "org.opencontainers.image.title": "a2c",
+    "org.opencontainers.image.url": "https://github.com/ansg191/a2c",
+}
+
+# Only under --stamp: unstamped, rules_img leaves templates unexpanded. The
+# STABLE_ values come from tools/workspace_status.sh.
+config_setting(
+    name = "stamped",
+    values = {"stamp": "true"},
+)
+
+OCI_STAMPED_ANNOTATIONS = select({
+    ":stamped": {
+        "org.opencontainers.image.created": "{{.BUILD_TIMESTAMP_RFC3339}}",
+        "org.opencontainers.image.revision": "{{.STABLE_GIT_COMMIT}}",
+        "org.opencontainers.image.version": "{{.STABLE_VERSION}}",
+    },
+    "//conditions:default": {},
+})
+
+# The directory layout (/tmp, /root, /var, the merged-/usr symlinks, ...)
+# comes from Debian's base-files in debian_layer, so only the user is added.
+etc_passwd(
+    name = "users",
+    groups = [
+        group_entry(
+            name = "nonroot",
+            gid = NONROOT,
+        ),
+    ],
+    home_directory_mode = "0700",
+    users = [
+        passwd_entry(
+            gecos = "nonroot",
+            gid = NONROOT,
+            home = "/home/nonroot",
+            uid = NONROOT,
+            username = "nonroot",
+        ),
+    ],
+)
+
+# Builds /etc/ssl/certs/ca-certificates.crt from the package's certificates.
+# Its output is a tar, so it gets its own layer rather than going through
+# base_image_layer.
+cacerts(
+    name = "cacerts",
+    package = "@trixie_cacerts//ca-certificates:data",
+    target_compatible_with = LINUX_ONLY,
+)
+
+layer_from_tar(
+    name = "cacerts_layer",
+    src = ":cacerts",
+    target_compatible_with = LINUX_ONLY,
+)
+
+# tzdata, netbase and the merged-/usr layout.
+layer_from_tar(
+    name = "debian_layer",
+    src = "@trixie//:flat",
+    target_compatible_with = LINUX_ONLY,
+)
+
+base_image_layer(
+    name = "rootfs_layer",
+    create_parent_directories = "enabled",
+    srcs = [
+        ":users",
+    ],
+)
+
+# Also sets the image's entrypoint to the binary.
+layer_from_binary(
+    name = "a2c_layer",
+    binary = "//a2c",
+    create_parent_directories = "enabled",
+    include_runfiles = False,
+    path = "/usr/local/bin/a2c",
+)
+
+image_manifest(
+    name = "image",
+    annotations = OCI_ANNOTATIONS | OCI_STAMPED_ANNOTATIONS,
+    cmd = [
+        "--config",
+        "/etc/a2c/config.toml",
+    ],
+    env = {
+        "A2C_LISTEN": "0.0.0.0:8080",
+        "PATH": "/usr/local/bin:/usr/bin:/bin",
+        "SSL_CERT_FILE": "/etc/ssl/certs/ca-certificates.crt",
+    },
+    labels = OCI_ANNOTATIONS | OCI_STAMPED_ANNOTATIONS,
+    layers = [
+        ":debian_layer",
+        ":rootfs_layer",
+        ":cacerts_layer",
+        ":a2c_layer",
+    ],
+    user = "%d:%d" % (NONROOT, NONROOT),
+    working_dir = "/home/nonroot",
+)
+
+image_index(
+    name = "image_index",
+    annotations = OCI_ANNOTATIONS | OCI_STAMPED_ANNOTATIONS,
+    manifests = [":image"],
+    platforms = [
+        "//docker/platforms:linux_amd64",
+        "//docker/platforms:linux_arm64",
+    ],
+)
+
+# Only the local Docker daemon's own platform, not the whole index.
+image_manifest(
+    name = "image_host",
+    base = ":image",
+    platform = "//docker/platforms:host_docker",
+)
+
+image_load(
+    name = "image_load",
+    image = ":image_host",
+    # Loaded verbatim, so it must be fully qualified for docker to find it.
+    registry = "ghcr.io",
+    repository = "ansg191/a2c",
+    tag = "dev",
+)
+
+# Fails the build when tools/workspace_status.sh marks the tree dirty, so the
+# push targets (which use it as their tag_file) never publish moving tags for
+# an image no commit can reproduce. Its output is empty: it adds no tags.
+# stamp = 1 reads the status even without --stamp. Manual, like the push
+# targets, so `bazel build //...` still works on a dirty tree.
+genrule(
+    name = "clean_tree",
+    outs = ["clean_tree.tags"],
+    cmd = """
+commit="$$(sed -n 's/^STABLE_GIT_COMMIT //p' bazel-out/stable-status.txt)"
+case "$$commit" in
+    "")
+        echo "refusing to push: failed to read the git commit" >&2
+        exit 1
+        ;;
+    *-dirty)
+        echo "refusing to push: the working tree has uncommitted or untracked changes ($$commit)" >&2
+        exit 1
+        ;;
+esac
+: > $@
+""",
+    stamp = 1,
+    tags = ["manual"],
+)
+
+# Both push the index, and only from a clean tree (:clean_tree). Tags are
+# always stamped from tools/workspace_status.sh (stamp = "force"), even without
+# --stamp; the image's own created/revision/version annotations still need
+# --stamp.
+image_push(
+    name = "push_main",
+    image = ":image_index",
+    registry = "ghcr.io",
+    repository = "ansg191/a2c",
+    stamp = "force",
+    tag_file = ":clean_tree",
+    tags = ["manual"],
+    tag_list = [
+        "{{.STABLE_GIT_SHORT}}",
+        "main",
+    ],
+)
+
+image_push(
+    name = "push_release",
+    image = ":image_index",
+    registry = "ghcr.io",
+    repository = "ansg191/a2c",
+    stamp = "force",
+    tag_file = ":clean_tree",
+    tags = ["manual"],
+    tag_list = [
+        "{{.STABLE_VERSION}}",  # 0.1.2
+        "{{.STABLE_VERSION_MINOR}}",  # 0.1
+        "{{.STABLE_VERSION_MAJOR}}",  # 0
+        "latest",
+    ],
+)
+
