@@ -6,6 +6,17 @@ import %workspace%/tools/preset.bazelrc
 # Project-specific flags
 # This is also a place to override settings from the presets
 
+# BuildBuddy remote cache and build event upload. The API key goes in
+# user.bazelrc (or ~/.bazelrc):
+#   common --remote_header=x-buildbuddy-api-key=<key>
+#   common --bes_header=x-buildbuddy-api-key=<key>
+# CI adds it from the BUILDBUDDY_API_KEY secret. The preset only uploads locally
+# built results under --config=ci.
+build --bes_results_url=https://app.buildbuddy.io/invocation/
+build --bes_backend=grpcs://remote.buildbuddy.io
+common --remote_cache=grpcs://remote.buildbuddy.io
+common --remote_timeout=10m
+
 # Stamp values for the push targets' tags (always) and the container image's
 # OCI labels and annotations (only under --stamp, e.g.
 # `bazel run --stamp //docker:push_release`).

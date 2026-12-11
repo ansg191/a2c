@@ -23,10 +23,27 @@ jobs:
       - uses: bazel-contrib/setup-bazel@0.19.2
         with:
           bazelisk-cache: true
-          disk-cache: ${{ github.workflow }}
           repository-cache: true
           cache-save: ${{ github.event_name != 'pull_request' }}
           bazelrc: common --config=ci
+      - name: Configure BuildBuddy
+        env:
+          BUILDBUDDY_API_KEY: >-
+            ${{ github.event_name == 'pull_request' && secrets.BUILDBUDDY_API_KEY_READONLY
+            || github.event_name != 'pull_request' && secrets.BUILDBUDDY_API_KEY
+            || '' }}
+          READ_ONLY: ${{ github.event_name == 'pull_request' }}
+        run: |
+          if [ -n "$BUILDBUDDY_API_KEY" ]; then
+            printf '\ncommon --remote_header=x-buildbuddy-api-key=%s\ncommon --bes_header=x-buildbuddy-api-key=%s\n' \
+              "$BUILDBUDDY_API_KEY" "$BUILDBUDDY_API_KEY" >> ~/.bazelrc
+            if [ "$READ_ONLY" = true ]; then
+              # --config=ci turns uploads on; the read-only key would reject them.
+              printf 'common --noremote_upload_local_results\n' >> ~/.bazelrc
+            fi
+          else
+            printf '\ncommon --remote_cache=\ncommon --bes_backend=\n' >> ~/.bazelrc
+          fi
       - run: bazel test //...
 
   rustfmt:
@@ -79,10 +96,19 @@ jobs:
       - uses: bazel-contrib/setup-bazel@0.19.2
         with:
           bazelisk-cache: true
-          disk-cache: ${{ github.workflow }}
           repository-cache: true
           cache-save: false
           bazelrc: common --config=ci
+      - name: Configure BuildBuddy
+        env:
+          BUILDBUDDY_API_KEY: ${{ secrets.BUILDBUDDY_API_KEY }}
+        run: |
+          if [ -n "$BUILDBUDDY_API_KEY" ]; then
+            printf '\ncommon --remote_header=x-buildbuddy-api-key=%s\ncommon --bes_header=x-buildbuddy-api-key=%s\n' \
+              "$BUILDBUDDY_API_KEY" "$BUILDBUDDY_API_KEY" >> ~/.bazelrc
+          else
+            printf '\ncommon --remote_cache=\ncommon --bes_backend=\n' >> ~/.bazelrc
+          fi
       # rules_img's pusher reads the Docker config that docker login writes.
       - name: Log in to ghcr.io
         env:
