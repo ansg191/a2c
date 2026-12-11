@@ -57,3 +57,39 @@ jobs:
         with:
           save-if: ${{ github.event_name != 'pull_request' }}
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+  # Publishes ghcr.io/ansg191/a2c:main and :<short sha> once every check on a
+  # push to main has passed.
+  push-image:
+    name: Push image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [bazel, rustfmt, clippy]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    # Never cancel a push halfway: a newer run waits instead.
+    concurrency:
+      group: push-image
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: bazel-contrib/setup-bazel@0.19.2
+        with:
+          bazelisk-cache: true
+          disk-cache: ${{ github.workflow }}
+          repository-cache: true
+          cache-save: false
+          bazelrc: common --config=ci
+      # rules_img's pusher reads the Docker config that docker login writes.
+      - name: Log in to ghcr.io
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_USER: ${{ github.actor }}
+        run: echo "$GHCR_TOKEN" | docker login ghcr.io --username "$GHCR_USER" --password-stdin
+      - run: bazel run --stamp //docker:push_main
+      - name: Log out of ghcr.io
+        if: always()
+        run: docker logout ghcr.io
