@@ -5,10 +5,16 @@ use std::{error::Error, io::IsTerminal as _, path::PathBuf, process::ExitCode};
 
 use a2c::{Server, ServerConfig};
 use clap::Parser;
+use mimalloc::MiMalloc;
 use tokio::net::TcpListener;
 use tokio_util::sync::CancellationToken;
 use tracing::info;
 use tracing_subscriber::EnvFilter;
+
+// The container image links musl statically, whose allocator is slow under
+// many threads.
+#[global_allocator]
+static GLOBAL: MiMalloc = MiMalloc;
 
 /// An ACME (RFC 8555) server.
 #[derive(Debug, Parser)]

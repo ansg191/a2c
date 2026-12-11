@@ -8,6 +8,32 @@ bazel_dep(name = "llvm", version = "0.8.27")
 bazel_dep(name = "rules_rs", version = "0.2.6")
 bazel_dep(name = "aws-lc", version = "5.1.0.bcr.3")
 bazel_dep(name = "sqlite3", version = "3.54.1")
+bazel_dep(name = "mimalloc", version = "3.7.2")
+
+# Adds :mimalloc-nooverride (see the libmimalloc-sys annotation below).
+single_version_override(
+    module_name = "mimalloc",
+    patch_strip = 1,
+    patches = ["//third_party/mimalloc:nooverride.patch"],
+)
+
+bazel_dep(name = "rules_distroless", version = "0.11.2")
+bazel_dep(name = "rules_img", version = "0.3.28")
+
+# rules_distroless 0.11.2 asks for 2.14.0, whose expand_template toolchain
+# fails to load on Bazel 9 (rule() lost incompatible_use_toolchain_transition).
+bazel_dep(name = "aspect_bazel_lib", version = "2.22.5")
+
+# Not on the BCR past 0.9.4. The patch is bazel-contrib/rules_distroless#259
+# (unmerged), rebased onto v0.11.2: apt.install ignores include_transitive
+# without it.
+git_override(
+    module_name = "rules_distroless",
+    commit = "cdd138b5931e0919b01ddab5a8957885885c40ce",  # v0.11.2
+    patch_strip = 1,
+    patches = ["//third_party/rules_distroless:include_transitive.patch"],
+    remote = "https://github.com/bazel-contrib/rules_distroless.git",
+)
 
 bazel_dep(name = "bazelrc-preset.bzl", version = "1.10.0", dev_dependency = True)
 
@@ -82,6 +108,93 @@ crate.annotation(
     patches = ["//third_party/libsqlite3-sys:bundled_bindings.patch"],
 )
 
-inject_repo(crate, "aws-lc", "sqlite3")
+# libmimalloc-sys links the mimalloc module instead of compiling its bundled
+# copy (v3, 3.3.2 for libmimalloc-sys 0.1.49) from its build script; the mi_*
+# functions the mimalloc crate calls are stable across 3.x. The module's own
+# targets all override malloc/free (MI_MALLOC_OVERRIDE), which clashes with
+# musl's libc.a in the static image build, so the patched-in
+# :mimalloc-nooverride is linked instead: like the crate's build script, it
+# only serves Rust's allocations.
+crate.annotation(
+    crate = "libmimalloc-sys",
+    gen_build_script = "off",
+    link_deps = ["@mimalloc//:mimalloc-nooverride"],
+)
+
+inject_repo(crate, "aws-lc", "mimalloc", "sqlite3")
 
 use_repo(crate, "crates")
+
+# Debian packages for the a2c container image (//docker:image), built from
+# scratch like distroless/static: a2c is a static musl binary, so only data
+# packages are needed. Pinned to a snapshot; on Bazel 9 the resolved package set
+# is recorded as facts in MODULE.bazel.lock.
+#
+# Dependencies are not resolved, as in distroless: every package is listed. The
+# ones skipped (mawk and libc6 for base-files, debconf for tzdata) are only
+# needed by maintainer scripts.
+apt = use_extension("@rules_distroless//apt:extensions.bzl", "apt")
+
+# The highest version across these wins, so fixes from updates and security
+# replace the point-release packages.
+TRIXIE_SUITES = [
+    "trixie",
+    "trixie-updates",
+    "trixie-security",
+]
+
+apt.sources_list(
+    architectures = [
+        "amd64",
+        "arm64",
+    ],
+    components = ["main"],
+    # Checked with gpgv (or sqv) from PATH; the .asc keys also need gpg.
+    gpg_keys = [
+        "//third_party/debian:debian-archive-bookworm-automatic.asc",
+        "//third_party/debian:debian-archive-trixie-automatic.asc",
+        "//third_party/debian:debian-archive-trixie-stable.asc",
+    ],
+    suites = [
+        "trixie",
+        "trixie-updates",
+    ],
+    types = ["deb"],
+    uris = ["https://snapshot.debian.org/archive/debian/20261201T000000Z"],
+)
+
+# Security updates live in a separate archive with its own signing keys. Keep
+# its snapshot time in step with the one above.
+apt.sources_list(
+    architectures = [
+        "amd64",
+        "arm64",
+    ],
+    components = ["main"],
+    gpg_keys = [
+        "//third_party/debian:debian-archive-bookworm-security-automatic.asc",
+        "//third_party/debian:debian-archive-trixie-security-automatic.asc",
+    ],
+    suites = ["trixie-security"],
+    types = ["deb"],
+    uris = ["https://snapshot.debian.org/archive/debian-security/20261201T000000Z"],
+)
+apt.install(
+    dependency_set = "trixie",
+    include_transitive = False,
+    packages = [
+        "base-files",
+        "netbase",
+        "tzdata",
+    ],
+    suites = TRIXIE_SUITES,
+)
+
+# Only its certificates are used, through the cacerts rule (//docker:cacerts).
+apt.install(
+    dependency_set = "trixie_cacerts",
+    include_transitive = False,
+    packages = ["ca-certificates"],
+    suites = TRIXIE_SUITES,
+)
+use_repo(apt, "trixie", "trixie_cacerts")

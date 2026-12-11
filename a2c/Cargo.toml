@@ -23,6 +23,7 @@ a2c-store-toasty = { path = "../a2c-store-toasty", default-features = false }
 axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio"] }
 clap = { version = "4.6.10", default-features = false, features = ["std", "derive", "help", "usage", "error-context"] }
 humantime-serde = "1.1.1"
+mimalloc = "0.1.52"
 rustls = { version = "0.23.46", default-features = false, features = ["aws-lc-rs", "std"] }
 serde = { version = "1.0.229", features = ["derive"] }
 thiserror = "2.0.21"
