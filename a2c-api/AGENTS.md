@@ -23,7 +23,7 @@ The extension points of the ACME server. `a2c-service` implements the ACME flows
 ### Working In This Directory
 - Changing a trait is a cross-crate change. Every implementation must be updated in the same commit:
   - `Store`: `ToastyStore` (`a2c-store-toasty/src/store.rs`) and the test `MemoryStore` (`a2c-service/tests/support/mod.rs`).
-  - `CaHandler`: `LocalCa` (`a2c-ca-local/src/lib.rs`) and `TestCa` (`a2c-service/tests/support/mod.rs`).
+  - `CaHandler`: `LocalCa` (`a2c-ca-local/src/lib.rs`), `MsicprCa` (`a2c-ca-msicpr/src/lib.rs`) and `TestCa` (`a2c-service/tests/support/mod.rs`).
   - `ChallengeValidator`: `Http01Validator`, `Dns01Validator`, `CombinedValidator` (`a2c-challenge/src/`), `TestValidator` (`a2c-service/tests/support/mod.rs`) and `AcceptAll` (`a2c-axum/tests/http.rs`).
   - Changing a domain struct field usually also means a schema change and migration in `a2c-store-toasty`.
 - Trait conventions (from `src/lib.rs`):
@@ -42,7 +42,7 @@ The extension points of the ACME server. `a2c-service` implements the ACME flows
 
 ### Testing Requirements
 - There are no tests in this crate and no Bazel test target; `cargo test -p a2c-api` only compiles it. Build with `cargo build -p a2c-api` or `bazel build //a2c-api`.
-- The contracts are exercised through the implementors: `cargo test -p a2c-service` (in-memory fakes), `cargo test -p a2c-store-toasty`, `cargo test -p a2c-ca-local`, `cargo test -p a2c-challenge`, `cargo test -p a2c-axum`, or `bazel test //...`. After a trait change, run `cargo clippy --workspace --all-targets --locked -- -D warnings` to catch every implementor.
+- The contracts are exercised through the implementors: `cargo test -p a2c-service` (in-memory fakes), `cargo test -p a2c-store-toasty`, `cargo test -p a2c-ca-local`, `cargo test -p a2c-ca-msicpr`, `cargo test -p a2c-challenge`, `cargo test -p a2c-axum`, or `bazel test //...`. After a trait change, run `cargo clippy --workspace --all-targets --locked -- -D warnings` to catch every implementor.
 
 ### Common Patterns
 - Document each trait method with the invariants an implementor must uphold, especially atomicity and what the core has already checked.
@@ -53,7 +53,7 @@ The extension points of the ACME server. `a2c-service` implements the ACME flows
 
 ### Internal
 - `a2c-proto` - wire types used in the model and trait signatures
-- Implemented by `a2c-store-toasty`, `a2c-ca-local`, `a2c-challenge`; consumed by `a2c-service`, `a2c-axum`, `a2c`
+- Implemented by `a2c-store-toasty`, `a2c-ca-local`, `a2c-ca-msicpr`, `a2c-challenge`; consumed by `a2c-service`, `a2c-axum`, `a2c`
 
 ### External
 - `thiserror` - `StoreError`, `CaError`

@@ -9,7 +9,7 @@ Integration tests of the server over real TCP. Each file is a separate test crat
 ## Key Files
 | File | Description |
 |------|-------------|
-| `smoke.rs` | In-process `Server`: `directory_and_nonce`, `nested_under_base_path` (API only under `/acme2`, 404 at root), `migrates_once` (`migrations_applied() > 0`, then `0`), `bad_ca_files` (`StartError` variants for missing / non-PEM / empty chain / non-CA / key mismatch), `shuts_down_on_cancel` |
+| `smoke.rs` | In-process `Server`: `directory_and_nonce`, `nested_under_base_path` (API only under `/acme2`, 404 at root), `migrates_once` (`migrations_applied() > 0`, then `0`), `bad_ca_files` (`StartError` variants for missing / non-PEM / empty chain / non-CA / key mismatch), `msicpr_ca` (an `msicpr` CA starts without connecting; keytab errors), `shuts_down_on_cancel` |
 | `flow.rs` | `full_acme_flow`: in-process server, full account → order → http-01 → finalize → download flow via `support::flow::full_flow` |
 | `process.rs` | `#![cfg(unix)]`. Runs the built binary (`env!("CARGO_BIN_EXE_a2c")`) as a child process: `missing_config_fails`, `malformed_toml_fails`, `unknown_key_fails`, `sigterm_exits_zero`, `sigint_exits_zero`, `housekeeping_runs_on_interval` (200ms interval, waits for 2 `HOUSEKEEPING_DONE` lines), `binary_full_flow` |
 

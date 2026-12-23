@@ -8,7 +8,7 @@ An RFC 8555 ACME server written in Rust (plus RFC 8737, 8738 IP identifiers, 882
 ## Key Files
 | File | Description |
 |------|-------------|
-| `Cargo.toml` | Workspace manifest (resolver 3) listing the eight member crates |
+| `Cargo.toml` | Workspace manifest (resolver 3) listing the nine member crates |
 | `Cargo.lock` | Locked dependency graph; Bazel reads it too (`crate.from_cargo`), so keep it committed and current |
 | `MODULE.bazel` | Bazel module: Rust 1.100.1 toolchain (edition 2024), LLVM toolchain, aws-lc and sqlite3 modules, crate annotations for `aws-lc-sys`/`aws-lc-rs`/`libsqlite3-sys`, Debian packages (`rules_distroless` apt, snapshot-pinned) for the container image |
 | `MODULE.bazel.lock` | Bazel module lockfile |
@@ -27,6 +27,7 @@ An RFC 8555 ACME server written in Rust (plus RFC 8737, 8738 IP identifiers, 882
 | `a2c-axum/` | axum HTTP front end for `a2c-service` (see `a2c-axum/AGENTS.md`) |
 | `a2c-challenge/` | `http-01` and `dns-01` `ChallengeValidator`s behind cargo features (see `a2c-challenge/AGENTS.md`) |
 | `a2c-ca-local/` | `CaHandler` that signs in-process with a CA certificate and key it is given (the binary loads them from PEM files) (see `a2c-ca-local/AGENTS.md`) |
+| `a2c-ca-msicpr/` | `CaHandler` that asks Active Directory Certificate Services over RPC (MS-ICPR), with Kerberos or NTLM (see `a2c-ca-msicpr/AGENTS.md`) |
 | `a2c-store-toasty/` | `Store` on the Toasty ORM: SQLite, PostgreSQL, MySQL, MariaDB, Turso (see `a2c-store-toasty/AGENTS.md`) |
 | `a2c/` | The server binary: config + `A2C_` env overrides, wiring, housekeeping, graceful shutdown. Serves plain HTTP (TLS ends at a reverse proxy) and supports only SQLite and PostgreSQL databases (see `a2c/AGENTS.md`) |
 | `docker/` | The `a2c` container image, built from scratch with `rules_img` base-image rules, plus `rules_distroless` for apt packages and the `cacerts` bundle (no pulled base): `//docker:image_index` (linux amd64 + arm64), `//docker:image_load`, `//docker:push_main` and `//docker:push_release` (to `ghcr.io/ansg191/a2c`; tagged `manual`, and they fail to build from a dirty tree via `//docker:clean_tree`; run with `--config=release`, which adds `-c opt` and `--stamp` so the image gets an optimized binary and its created/revision/version annotations). `docker/platforms/` holds the target platforms |
@@ -40,6 +41,7 @@ a2c-proto
        ├─ a2c-service ── a2c-axum
        ├─ a2c-challenge
        ├─ a2c-ca-local
+       ├─ a2c-ca-msicpr
        └─ a2c-store-toasty
                  └─ a2c (uses all of the above)
 ```
@@ -66,7 +68,7 @@ a2c-proto
 - Error types use `thiserror`. Error and log messages say "failed to …", never "could not …".
 - In new code, declare items `pub` inside private modules instead of `pub(crate)` (older code in `a2c-service` and `a2c-store-toasty` still uses `pub(crate)`; don't rewrite them unasked). Put trait bounds in `where` clauses.
 - A module with submodules lives in `foo/mod.rs`, not `foo.rs` + `foo/` (`a2c-store-toasty/src/row.rs` predates this; leave it).
-- Pluggable backends in config are tagged by a `type` key (e.g. `[ca] type = "local"`), because more CA providers are planned.
+- Pluggable backends in config are tagged by a `type` key (`[ca] type = "local"` or `"msicpr"`), because more CA providers are planned.
 - Commit subjects are imperative sentences ("Add …", "Keep …", "Start …").
 
 ## Dependencies
@@ -75,6 +77,7 @@ a2c-proto
 - `serde`/`serde_json`, `jiff` - wire types and timestamps
 - `aws-lc-rs`, `x509-parser`, `rcgen` - JWS verification, CSR/certificate parsing, certificate signing
 - `axum`, `tokio` - HTTP serving; `rustls` only to install the aws-lc-rs crypto provider in the binary
+- `sspi` - Kerberos, NTLM and message protection for the `msicpr` CA
 - `toasty` - ORM for the store; `rusqlite` for SQLite specifics
 - `reqwest`, `hickory-resolver` - HTTP-01 and DNS-01 validation
 - `clap`, `toml`, `humantime-serde`, `tracing` - binary CLI, config, logging

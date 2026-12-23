@@ -18,7 +18,7 @@ use tracing::warn;
 pub use self::{
     defs::{
         CaConfig, ChallengesConfig, DatabaseConfig, Dns01Config, Http01Config, LocalCaConfig,
-        ServiceConfig,
+        MsicprAuth, MsicprCaConfig, ServiceConfig,
     },
     error::ConfigError,
 };
@@ -107,6 +107,9 @@ impl ServerConfig {
     fn validate(&self) -> Result<(), ConfigError> {
         self.base_path()?;
         check_database_url(&self.database.url)?;
+        if let CaConfig::Msicpr(ca) = &self.ca {
+            check_msicpr_login(ca)?;
+        }
         if !self.challenges.http01.enabled && !self.challenges.dns01.enabled {
             return Err(ConfigError::Invalid {
                 key: "challenges",
@@ -207,6 +210,33 @@ fn check_database_url(url: &str) -> Result<(), ConfigError> {
             DATABASE_SCHEMES.join(", ")
         ),
     })
+}
+
+/// Checks that the login has what its kind takes, and no more.
+fn check_msicpr_login(ca: &MsicprCaConfig) -> Result<(), ConfigError> {
+    let invalid = |key, reason: &str| {
+        Err(ConfigError::Invalid {
+            key,
+            reason: reason.to_owned(),
+        })
+    };
+    match ca.auth {
+        MsicprAuth::Kerberos => match (&ca.password, &ca.keytab) {
+            (None, None) => invalid("ca.password", "either this or `ca.keytab` must be set"),
+            (Some(_), Some(_)) => invalid("ca.keytab", "must not be set along with `ca.password`"),
+            _ => Ok(()),
+        },
+        MsicprAuth::Ntlm if ca.password.is_none() => {
+            invalid("ca.password", "must be set for `ca.auth = \"ntlm\"`")
+        }
+        MsicprAuth::Ntlm if ca.keytab.is_some() => {
+            invalid("ca.keytab", "is only for `ca.auth = \"kerberos\"`")
+        }
+        MsicprAuth::Ntlm if ca.kdc.is_some() => {
+            invalid("ca.kdc", "is only for `ca.auth = \"kerberos\"`")
+        }
+        MsicprAuth::Ntlm => Ok(()),
+    }
 }
 
 #[cfg(test)]

@@ -1,6 +1,6 @@
 //! The tables of the configuration file below the top level.
 
-use std::{net::SocketAddr, path::PathBuf, time::Duration};
+use std::{fmt, net::SocketAddr, path::PathBuf, time::Duration};
 
 use serde::{Deserialize, Deserializer, Serialize, de::Error as _};
 
@@ -63,10 +63,13 @@ pub struct DatabaseConfig {
 pub enum CaConfig {
     /// `type = "local"`: a CA whose key is on disk (a2c-ca-local).
     Local(LocalCaConfig),
+    /// `type = "msicpr"`: Active Directory Certificate Services, over RPC
+    /// (a2c-ca-msicpr).
+    Msicpr(MsicprCaConfig),
 }
 
 /// The CA types, as `type` names them.
-const CA_TYPES: &[&str] = &["local"];
+const CA_TYPES: &[&str] = &["local", "msicpr"];
 
 // Written by hand: serde's internally tagged enums buffer their input, and
 // the errors of the buffered content lose the key they were about.
@@ -89,6 +92,7 @@ impl<'de> Deserialize<'de> for CaConfig {
         let settings = toml::Value::Table(table);
         match kind.as_str() {
             "local" => settings.try_into().map(CaConfig::Local),
+            "msicpr" => settings.try_into().map(CaConfig::Msicpr),
             other => {
                 return Err(D::Error::custom(format!(
                     "unknown CA type {other:?}, expected one of: {}",
@@ -136,6 +140,69 @@ pub struct LocalCaConfig {
         skip_serializing_if = "Option::is_none"
     )]
     pub backdate: Option<Duration>,
+}
+
+/// `[ca]` with `type = "msicpr"`.
+#[derive(Clone, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct MsicprCaConfig {
+    /// The DNS name of the CA's host.
+    pub host: String,
+    /// The CA's name: the common name of its certificate.
+    pub ca_name: String,
+    /// The name of the certificate template to request.
+    pub template: String,
+    #[serde(default)]
+    pub auth: MsicprAuth,
+    pub username: String,
+    /// The Active Directory domain of the user.
+    pub domain: String,
+    /// The user's password. Kerberos takes a keytab instead.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub password: Option<String>,
+    /// Keytab file with an AES key of the user.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub keytab: Option<PathBuf>,
+    /// The Kerberos KDC, with an optional port.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub kdc: Option<String>,
+    /// PEM file with the certificates of the CA and its issuers.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub chain: Option<PathBuf>,
+    #[serde(
+        default,
+        with = "humantime_serde",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub timeout: Option<Duration>,
+}
+
+/// How to authenticate to an `msicpr` CA.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum MsicprAuth {
+    #[default]
+    Kerberos,
+    Ntlm,
+}
+
+impl fmt::Debug for MsicprCaConfig {
+    /// Leaves out the password.
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("MsicprCaConfig")
+            .field("host", &self.host)
+            .field("ca_name", &self.ca_name)
+            .field("template", &self.template)
+            .field("auth", &self.auth)
+            .field("username", &self.username)
+            .field("domain", &self.domain)
+            .field("password", &self.password.as_ref().map(|_| "***"))
+            .field("keytab", &self.keytab)
+            .field("kdc", &self.kdc)
+            .field("chain", &self.chain)
+            .field("timeout", &self.timeout)
+            .finish()
+    }
 }
 
 /// `[challenges]`: the challenge types offered, and their settings.

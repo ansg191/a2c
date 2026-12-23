@@ -12,7 +12,7 @@ mod server;
 pub use self::{
     config::{
         CaConfig, ChallengesConfig, ConfigError, DatabaseConfig, Dns01Config, Http01Config,
-        LocalCaConfig, ServerConfig, ServiceConfig,
+        LocalCaConfig, MsicprAuth, MsicprCaConfig, ServerConfig, ServiceConfig,
     },
     housekeeping::DONE as HOUSEKEEPING_DONE,
     server::{Redacted, Server, StartError},

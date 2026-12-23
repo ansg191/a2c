@@ -63,6 +63,11 @@ impl Server {
                 let service = Arc::new(Service::new(store, ca, validator, service_config));
                 (router(&service), housekeep(service))
             }
+            CaConfig::Msicpr(msicpr) => {
+                let ca = ca::msicpr(msicpr).await?;
+                let service = Arc::new(Service::new(store, ca, validator, service_config));
+                (router(&service), housekeep(service))
+            }
         };
         let router = if base_path.is_empty() {
             router

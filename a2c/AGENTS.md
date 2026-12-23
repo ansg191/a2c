@@ -23,13 +23,13 @@ The server binary, plus a library crate of the same name that the binary and the
 
 ### Working In This Directory
 
-**Public API** (`src/lib.rs`): `ServerConfig` and its tables (`ServiceConfig`, `DatabaseConfig`, `CaConfig`, `LocalCaConfig`, `ChallengesConfig`, `Http01Config`, `Dns01Config`), `ConfigError`, `Server`, `StartError`, `Redacted`, and `HOUSEKEEPING_DONE` (the log message of a successful housekeeping run; `tests/process.rs` greps stderr for it).
+**Public API** (`src/lib.rs`): `ServerConfig` and its tables (`ServiceConfig`, `DatabaseConfig`, `CaConfig`, `LocalCaConfig`, `MsicprCaConfig`, `MsicprAuth`, `ChallengesConfig`, `Http01Config`, `Dns01Config`), `ConfigError`, `Server`, `StartError`, `Redacted`, and `HOUSEKEEPING_DONE` (the log message of a successful housekeeping run; `tests/process.rs` greps stderr for it).
 
 **Config file format** (`config.example.toml` is the reference):
 - Top level: `listen` (default `127.0.0.1:8080`), `housekeeping_interval` (humantime, default `1h`, must be > 0).
 - `[service]`: `base_url` (required, absolute `http`/`https`, no query/fragment, path must not contain `{ } * %`; a path means the API is nested under it), optional humantime durations `nonce_lifetime`, `order_lifetime`, `authorization_lifetime`, `retry_after`, `renewal_info_retry_after`, plus `terms_of_service`, `website`, `caa_identities`. Unset durations keep `a2c_service::Config::new`'s defaults.
 - `[database] url`: must start with `sqlite:` (feature `sqlite`) or `postgres://` / `postgresql://` (feature `postgresql`). Other schemes that `a2c-store-toasty` supports (MySQL, MariaDB, Turso) are rejected here because this crate does not enable those features.
-- `[ca]`: tagged by `type`. Only `type = "local"` exists: `certificate`, `key` (PEM paths), optional `validity`, `backdate`.
+- `[ca]`: tagged by `type`. `type = "local"`: `certificate`, `key` (PEM paths), optional `validity`, `backdate`. `type = "msicpr"`: `host`, `ca_name`, `template`, `username`, `domain`, optional `auth` (`kerberos` by default, or `ntlm`), `password` or (Kerberos only) `keytab`, `kdc` (Kerberos only), `chain`, `timeout`; `validate` checks the login's combinations.
 - `[challenges.http01]` / `[challenges.dns01]`: `enabled` (default true), `timeout`, plus `port` (http01) or `name_servers` (dns01, `["ip:port", ...]`). At least one must be enabled.
 - Every struct is `#[serde(deny_unknown_fields)]`: a typo is a startup error.
 
@@ -38,7 +38,7 @@ The server binary, plus a library crate of the same name that the binary and the
 **Adding or changing a config key**, all in one change:
 1. Field on the struct in `src/config/defs.rs` (or `ServerConfig` in `src/config/mod.rs`). Use `Option<Duration>` with `with = "humantime_serde"` and `skip_serializing_if = "Option::is_none"` for durations.
 2. Entry in `env::KEYS` with the right `Kind`.
-3. Set it in `full()` in `src/config/tests.rs`. `keys_match_the_dto` serializes `full()` and fails if `KEYS` and the structs name different keys or if a `Kind` does not round-trip.
+3. Set it in `full()` in `src/config/tests.rs`, or for a `[ca]` key in `full_cas()`. `keys_match_the_dto` serializes them and fails if `KEYS` and the structs name different keys or if a `Kind` does not round-trip.
 4. Document it in `config.example.toml`. If you add or change a value there, update `example_config_parses`.
 5. Wire it in (`ServerConfig::service_config`, `server/validator.rs`, `server/ca.rs`).
 
@@ -47,8 +47,8 @@ The server binary, plus a library crate of the same name that the binary and the
 2. Re-export the struct from `src/config/mod.rs` and `src/lib.rs`.
 3. `src/server/ca.rs`: an async constructor returning the `CaHandler`; `src/server/error.rs`: `StartError` variants for its failures.
 4. `Server::start` in `src/server/mod.rs`: a match arm that builds the `Service` and calls the generic `router(&service)` / `housekeep(service)`. `Server` stores only the type-erased router and housekeeping closure, so nothing else needs to know the CA type.
-5. Add the new keys to `env::KEYS` as `ca.<key>`. `keys_match_the_dto` currently derives the expected key set from a `full()` that is `CaConfig::Local`, so extend that test to cover each CA type. Also, the tests' irrefutable `let CaConfig::Local(ca) = &config.ca;` patterns stop compiling once a second variant exists.
-6. Add the dependency to `Cargo.toml`; Bazel picks it up through `all_crate_deps()` after `Cargo.lock` updates. Update the `[ca]` comment in `config.example.toml`.
+5. Add the new keys to `env::KEYS` as `ca.<key>`. Add the type to `full_cas()` in `src/config/tests.rs`, which `keys_match_the_dto` derives the expected keys from. A key that several types share has one entry and so one `Kind`.
+6. Add the dependency to `Cargo.toml`; Bazel picks it up through `all_crate_deps()` after `Cargo.lock` updates. Update the `[ca]` comment in `config.example.toml`, with the new type's table commented out (`msicpr_example_parses` shows how to test it).
 
 **Startup** (`src/main.rs`, `Server::start`): parse CLI (`--config <file>`) → install the aws-lc-rs rustls provider → init `tracing_subscriber` to stderr (`RUST_LOG`, default `info`) → `ServerConfig::load` before building the tokio runtime (it reads the file with blocking I/O) → `Server::start`: connect, `migrate()` (logs `applied`), build validators, load CA, nest the router under the `base_url` path if one is set → bind `listen` → register SIGTERM/SIGINT handlers → log `listening` with `address=`. Signal handlers are registered before that log line so that a signal sent after it is never lost. `tests/process.rs` parses the `listening` line and its `address=` field, so changing that message or field name breaks the tests.
 
@@ -56,7 +56,7 @@ The server binary, plus a library crate of the same name that the binary and the
 
 **Housekeeping** (`src/housekeeping.rs`): `run` waits on a `Ticker` (a `tokio::time::Interval` with `MissedTickBehavior::Delay`), with `biased` select so shutdown wins. The interval's first tick is immediate, so a run happens at startup. A started run always finishes before shutdown. Failures are logged and the schedule continues; `report.ca_failures` are logged one `warn!` each.
 
-**Secrets**: database errors are wrapped in `Redacted`, which removes the URL's password from `Display`/`Debug`. `ConfigError` for a bad `database.url` deliberately does not echo the URL. Keep both properties when adding errors.
+**Secrets**: database errors are wrapped in `Redacted`, which removes the URL's password from `Display`/`Debug`. `ConfigError` for a bad `database.url` deliberately does not echo the URL. `MsicprCaConfig`'s `Debug` hides its password. Keep these properties when adding errors or settings.
 
 ### Testing Requirements
 - Cargo: `cargo test -p a2c` (all targets), or one: `--lib`, `--test smoke`, `--test flow`, `--test process`.
@@ -74,7 +74,7 @@ The server binary, plus a library crate of the same name that the binary and the
 ## Dependencies
 
 ### Internal
-- `a2c-api` (`CaHandler` bound), `a2c-service` (`Service`, `Config`, `HousekeepingReport`), `a2c-axum` (`router`), `a2c-store-toasty` (`ToastyStore`), `a2c-ca-local` (`LocalCa`, re-exported `pki_types`), `a2c-challenge` (`CombinedValidator`, `Http01Validator`, `Dns01Validator`). Dev: `a2c-proto` (JWS types for the test client).
+- `a2c-api` (`CaHandler` bound), `a2c-service` (`Service`, `Config`, `HousekeepingReport`), `a2c-axum` (`router`), `a2c-store-toasty` (`ToastyStore`), `a2c-ca-local` (`LocalCa`, re-exported `pki_types`), `a2c-ca-msicpr` (`MsicprCa`), `a2c-challenge` (`CombinedValidator`, `Http01Validator`, `Dns01Validator`). Dev: `a2c-proto` (JWS types for the test client).
 
 ### External
 - `clap` (CLI), `toml` + `serde` + `humantime-serde` (config), `tokio` + `tokio-util` (`CancellationToken`), `axum` (serving, `Uri` parsing), `tracing` + `tracing-subscriber`, `thiserror`, `rustls` (crypto provider only).

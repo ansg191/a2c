@@ -17,6 +17,7 @@ doc = false
 a2c-api = { version = "0.1.0", path = "../a2c-api" }
 a2c-axum = { path = "../a2c-axum" }
 a2c-ca-local = { path = "../a2c-ca-local" }
+a2c-ca-msicpr = { path = "../a2c-ca-msicpr" }
 a2c-challenge = { path = "../a2c-challenge" }
 a2c-service = { path = "../a2c-service" }
 a2c-store-toasty = { path = "../a2c-store-toasty", default-features = false }

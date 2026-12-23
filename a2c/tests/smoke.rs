@@ -85,6 +85,64 @@ async fn migrates_once() {
     task.await.unwrap().unwrap();
 }
 
+/// An `msicpr` CA is set up without connecting to it.
+#[tokio::test(flavor = "multi_thread")]
+async fn msicpr_ca() {
+    support::install_crypto_provider();
+    let dir = support::temp_dir();
+    let start = async |login: &str| {
+        // A database of its own for each attempt.
+        let database = support::temp_dir().join("acme.db");
+        let toml = format!(
+            r#"
+[service]
+base_url = "{BASE}"
+
+[database]
+url = "sqlite:{}"
+
+[ca]
+type = "msicpr"
+host = "ca1.corp.test"
+ca_name = "Corp Issuing CA"
+template = "AcmeWebServer"
+username = "svc-a2c"
+domain = "corp.test"
+{login}
+"#,
+            database.display()
+        );
+        let (config, _) = ServerConfig::parse(&toml, []).unwrap();
+        Server::start(&config).await.map(|_| ())
+    };
+
+    start("password = \"x\"").await.unwrap();
+    start("auth = \"ntlm\"\npassword = \"x\"").await.unwrap();
+
+    let ca = support::generate_ca(&dir);
+    let chain = ca.certificate.display();
+    start(&format!("password = \"x\"\nchain = \"{chain}\""))
+        .await
+        .unwrap();
+
+    let keytab = dir.join("svc.keytab");
+    let login = format!("keytab = \"{}\"", keytab.display());
+    let error = start(&login).await.unwrap_err();
+    assert!(
+        matches!(&error, StartError::ReadFile { path, .. } if *path == keytab),
+        "{error:?}"
+    );
+    std::fs::write(&keytab, "not a keytab").unwrap();
+    let error = start(&login).await.unwrap_err();
+    assert!(
+        matches!(
+            error,
+            StartError::MsicprCa(a2c_ca_msicpr::BuildError::Keytab(_))
+        ),
+        "{error:?}"
+    );
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn bad_ca_files() {
     support::install_crypto_provider();

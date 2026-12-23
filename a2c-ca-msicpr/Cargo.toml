@@ -1,0 +1,18 @@
+[package]
+name = "a2c-ca-msicpr"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+a2c-api = { path = "../a2c-api" }
+a2c-proto = { path = "../a2c-proto" }
+picky-krb = "0.13.3"
+sspi = { version = "0.24.0", default-features = false }
+thiserror = "2.0.21"
+tokio = { version = "1.54.1", features = ["io-util", "net", "time"] }
+tracing = "0.1.44"
+x509-parser = "0.18.1"
+
+[dev-dependencies]
+rcgen = { version = "0.14.12", default-features = false, features = ["aws_lc_rs", "x509-parser"] }
+tokio = { version = "1.54.1", features = ["io-util", "macros", "net", "rt", "time"] }

@@ -31,6 +31,8 @@ pub enum StartError {
     },
     #[error("failed to set up the local CA")]
     LocalCa(#[source] a2c_ca_local::BuildError),
+    #[error("failed to set up the MS-ICPR CA")]
+    MsicprCa(#[source] a2c_ca_msicpr::BuildError),
     #[error("failed to set up the challenge validators")]
     Validator(#[source] a2c_challenge::BuildError),
 }

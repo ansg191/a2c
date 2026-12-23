@@ -48,8 +48,12 @@ renewal_info_retry_after = "6h"
 url = "sqlite:/var/lib/a2c/acme.db"
 
 [ca]
-# Required. Which CA signs certificates. Only "local" (a2c-ca-local: signs
-# with a CA key on disk) exists today; the keys below are the local ones.
+# Required. Which CA signs certificates:
+#   "local"  (a2c-ca-local) signs with a CA key on disk.
+#   "msicpr" (a2c-ca-msicpr) asks Active Directory Certificate Services
+#            (AD CS) over RPC.
+# The other keys depend on it. These are the ones of "local"; those of
+# "msicpr" follow below.
 type = "local"
 # Required. PEM file with the CA certificate first, then its intermediates.
 certificate = "/etc/a2c/ca-chain.pem"
@@ -59,6 +63,37 @@ key = "/etc/a2c/ca-key.pem"
 # Optional; the defaults are a2c-ca-local's.
 validity = "90d"
 backdate = "1h"
+
+# [ca]
+# type = "msicpr"
+# # Required. The DNS name of the CA's host. a2c connects to its port 135 and
+# # to the dynamic port the CA listens on (49152-65535 unless configured).
+# host = "ca1.corp.example.com"
+# # Required. The CA's name, as `certutil` shows it after the backslash in
+# # "ca1.corp.example.com\Corp Issuing CA".
+# ca_name = "Corp Issuing CA"
+# # Required. The template's name, not its display name. It must take the
+# # subject from the request ("Supply in the request"), and the user needs the
+# # permission to enroll for it. Give it no more extended key usages than
+# # server authentication.
+# template = "AcmeWebServer"
+# # "kerberos" (the default) or "ntlm".
+# auth = "kerberos"
+# # Required. Kerberos takes the DNS name of the domain.
+# username = "svc-a2c"
+# domain = "corp.example.com"
+# # Either the password, best set as A2C_CA__PASSWORD, or for Kerberos a
+# # keytab with an AES key of the user.
+# # password = "..."
+# keytab = "/etc/a2c/svc-a2c.keytab"
+# # Optional, for Kerberos: a domain controller, as "host" or "host:port".
+# # Default: whichever one the domain's name resolves to.
+# # kdc = "dc1.corp.example.com"
+# # Optional. PEM file with the certificates of the CA and its issuers, for
+# # when the CA does not return them along with the certificate.
+# # chain = "/etc/a2c/ca-chain.pem"
+# # Optional. How long a request to the CA may take. Default: "30s".
+# # timeout = "30s"
 
 [challenges.http01]
 enabled = true

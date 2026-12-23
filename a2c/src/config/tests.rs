@@ -62,7 +62,9 @@ fn example_config_parses() {
     assert_eq!(config.listen, "127.0.0.1:8080".parse().unwrap());
     assert_eq!(config.housekeeping_interval, HOUR);
     assert_eq!(config.database.url, "sqlite:/var/lib/a2c/acme.db");
-    let CaConfig::Local(ca) = &config.ca;
+    let CaConfig::Local(ca) = &config.ca else {
+        panic!("not the local CA: {:?}", config.ca);
+    };
     assert_eq!(ca.certificate, Path::new("/etc/a2c/ca-chain.pem"));
     assert_eq!(ca.validity, Some(90 * 24 * HOUR));
     assert_eq!(ca.backdate, Some(HOUR));
@@ -118,7 +120,9 @@ fn env_overrides_file() {
         config.challenges.dns01.name_servers,
         Some(vec!["127.0.0.1:53".parse().unwrap()])
     );
-    let CaConfig::Local(ca) = &config.ca;
+    let CaConfig::Local(ca) = &config.ca else {
+        panic!("not the local CA: {:?}", config.ca);
+    };
     assert_eq!(ca.validity, Some(30 * 24 * HOUR));
 }
 
@@ -241,7 +245,7 @@ fn ca_type_unknown_lists_supported() {
     let error = parse(&MINIMAL.replace("type = \"local\"", "type = \"vault\"")).unwrap_err();
     let text = chain(&error);
     assert!(text.contains("\"vault\""), "{text}");
-    assert!(text.contains("expected one of: local"), "{text}");
+    assert!(text.contains("expected one of: local, msicpr"), "{text}");
 }
 
 #[test]
@@ -333,8 +337,123 @@ fn no_challenge_enabled_rejected() {
     );
 }
 
+/// The `[ca]` table of the `msicpr` type that `config.example.toml` has
+/// commented out.
+#[test]
+fn msicpr_example_parses() {
+    let example = include_str!("../../config.example.toml");
+    let (_, table) = example.split_once("# [ca]\n").unwrap();
+    let (table, _) = table.split_once("\n\n").unwrap();
+    let table: String = table
+        .lines()
+        .map(|line| format!("{}\n", line.strip_prefix("# ").unwrap()))
+        .collect();
+    let (rest, _) = MINIMAL.split_once("[ca]").unwrap();
+    let config = parse(&format!("{rest}[ca]\n{table}")).unwrap();
+    assert_eq!(
+        config.ca,
+        CaConfig::Msicpr(MsicprCaConfig {
+            host: "ca1.corp.example.com".to_owned(),
+            ca_name: "Corp Issuing CA".to_owned(),
+            template: "AcmeWebServer".to_owned(),
+            auth: MsicprAuth::Kerberos,
+            username: "svc-a2c".to_owned(),
+            domain: "corp.example.com".to_owned(),
+            password: None,
+            keytab: Some("/etc/a2c/svc-a2c.keytab".into()),
+            kdc: None,
+            chain: None,
+            timeout: None,
+        })
+    );
+}
+
+/// `MINIMAL` with an `msicpr` CA and `lines` added to it.
+fn msicpr(lines: &str) -> String {
+    let (rest, _) = MINIMAL.split_once("[ca]").unwrap();
+    format!(
+        r#"{rest}[ca]
+type = "msicpr"
+host = "ca1.corp.test"
+ca_name = "Corp Issuing CA"
+template = "AcmeWebServer"
+username = "svc-a2c"
+domain = "corp.test"
+{lines}
+"#
+    )
+}
+
+#[test]
+fn msicpr_login_rules() {
+    for lines in [
+        r#"password = "x""#,
+        r#"keytab = "x""#,
+        "keytab = \"x\"\nkdc = \"dc1\"",
+        "auth = \"kerberos\"\npassword = \"x\"",
+        "auth = \"ntlm\"\npassword = \"x\"",
+    ] {
+        parse(&msicpr(lines)).unwrap_or_else(|error| panic!("{lines}: {error:?}"));
+    }
+    for (lines, expected) in [
+        ("", "ca.password"),
+        ("password = \"x\"\nkeytab = \"x\"", "ca.keytab"),
+        ("auth = \"ntlm\"", "ca.password"),
+        ("auth = \"ntlm\"\nkeytab = \"x\"", "ca.password"),
+        (
+            "auth = \"ntlm\"\npassword = \"x\"\nkeytab = \"x\"",
+            "ca.keytab",
+        ),
+        ("auth = \"ntlm\"\npassword = \"x\"\nkdc = \"dc1\"", "ca.kdc"),
+    ] {
+        let error = parse(&msicpr(lines)).unwrap_err();
+        assert!(
+            matches!(error, ConfigError::Invalid { key, .. } if key == expected),
+            "{lines}: {error:?}"
+        );
+    }
+    let error = parse(&msicpr("auth = \"basic\"")).unwrap_err();
+    assert!(chain(&error).contains("`auth`"), "{}", chain(&error));
+}
+
+#[test]
+fn msicpr_password_stays_out_of_debug() {
+    let config = parse_with(&msicpr(""), &[("A2C_CA__PASSWORD", "hunter2")]).unwrap();
+    let CaConfig::Msicpr(ca) = &config.ca else {
+        panic!("not the msicpr CA: {:?}", config.ca);
+    };
+    assert_eq!(ca.password.as_deref(), Some("hunter2"));
+    assert!(!format!("{config:?}").contains("hunter2"));
+}
+
+/// The settings of each CA type, with every optional key set.
+fn full_cas() -> [CaConfig; 2] {
+    [
+        CaConfig::Local(LocalCaConfig {
+            certificate: "/ca/chain.pem".into(),
+            key: "/ca/key.pem".into(),
+            validity: Some(30 * 24 * HOUR),
+            backdate: Some(Duration::from_secs(90)),
+        }),
+        // Not a valid login: no kind of them takes all keys.
+        CaConfig::Msicpr(MsicprCaConfig {
+            host: "ca1.corp.test".to_owned(),
+            ca_name: "Corp Issuing CA".to_owned(),
+            template: "AcmeWebServer".to_owned(),
+            auth: MsicprAuth::Ntlm,
+            username: "svc-a2c".to_owned(),
+            domain: "corp.test".to_owned(),
+            password: Some("123".to_owned()),
+            keytab: Some("/ca/svc.keytab".into()),
+            kdc: Some("dc1.corp.test:88".to_owned()),
+            chain: Some("/ca/chain.pem".into()),
+            timeout: Some(Duration::from_secs(20)),
+        }),
+    ]
+}
+
 /// A configuration with every optional key set.
-fn full() -> ServerConfig {
+fn full(ca: CaConfig) -> ServerConfig {
     ServerConfig {
         listen: "0.0.0.0:9000".parse().unwrap(),
         housekeeping_interval: 2 * HOUR,
@@ -352,12 +471,7 @@ fn full() -> ServerConfig {
         database: DatabaseConfig {
             url: "postgres://acme@db/acme".to_owned(),
         },
-        ca: CaConfig::Local(LocalCaConfig {
-            certificate: "/ca/chain.pem".into(),
-            key: "/ca/key.pem".into(),
-            validity: Some(30 * 24 * HOUR),
-            backdate: Some(Duration::from_secs(90)),
-        }),
+        ca,
         challenges: ChallengesConfig {
             http01: Http01Config {
                 enabled: false,
@@ -403,18 +517,20 @@ fn env_text(value: &toml::Value) -> String {
 /// kind reads back the value it was given.
 #[test]
 fn keys_match_the_dto() {
-    let full = full();
-    let table = toml::Table::try_from(&full).unwrap();
     let mut found = Vec::new();
-    leaves(&table, "", &mut found);
+    for ca in full_cas() {
+        let full = full(ca);
+        let table = toml::Table::try_from(&full).unwrap();
+        leaves(&table, "", &mut found);
+
+        // The serialized form reads back as the same configuration.
+        let reread: ServerConfig = toml::Value::Table(table).try_into().unwrap();
+        assert_eq!(reread, full);
+    }
 
     let dto: BTreeSet<_> = found.iter().map(|(path, _)| path.as_str()).collect();
     let keys: BTreeSet<_> = KEYS.iter().map(|(key, _)| *key).collect();
     assert_eq!(dto, keys, "env::KEYS and the configuration types differ");
-
-    // The serialized form reads back as the same configuration.
-    let reread: ServerConfig = toml::Value::Table(table).try_into().unwrap();
-    assert_eq!(reread, full);
 
     // Each key, set from the environment alone, gives the value it had.
     for (path, value) in &found {
